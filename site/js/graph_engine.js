@@ -65,6 +65,7 @@
       domainOrder: {},
       stages: [],
       domains: [],
+      forcePillBounds: null,
       currentTransform: d3.zoomIdentity
     };
 
@@ -75,6 +76,7 @@
     var bgLayer = zoomLayer.append('g').attr('class', 'ka-bg-layer');
     var edgeLayer = zoomLayer.append('g').attr('class', 'ka-edge-layer');
     var nodeLayer = zoomLayer.append('g').attr('class', 'ka-node-layer');
+    var clusterLabelLayer = zoomLayer.append('g').attr('class', 'ka-cluster-label-layer').style('pointer-events', 'none');
     var labelLayer = zoomLayer.append('g').attr('class', 'ka-label-layer');
 
     var zoomBehavior = d3.zoom()
@@ -580,43 +582,143 @@
           .attr('font-size', 9)
           .text('AGE 3');
       } else {
-        // Force Constellation subtle background halos per domain cluster
-        var numDomains = Math.max(1, state.domains.length);
-        var clusterR = 235;
-        var labelBg = cssVar('--graph-label-bg', 'rgba(245,242,235,0.9)');
-        state.domains.forEach(function (dom, i) {
-          var a = -Math.PI / 2 + (i * Math.PI * 2) / numDomains;
-          var gx = Math.cos(a) * clusterR;
-          var gy = Math.sin(a) * clusterR;
-          bgLayer.append('circle')
-            .attr('cx', gx).attr('cy', gy).attr('r', 80)
-            .attr('fill', dom.color || '#1A6B6D')
-            .attr('opacity', ctx.theme === 'night' ? 0.09 : 0.055);
-          // Place cluster label cleanly OUTSIDE the constellation ring so it never collides with node dots
-          var lx = Math.cos(a) * (clusterR + 106);
-          var ly = Math.sin(a) * (clusterR + 106);
-          var dTxt = shorten(ctx.domainLabel(dom.id), 22);
-          var lw = Math.max(54, dTxt.length * 6.2 + 14);
-          bgLayer.append('rect')
-            .attr('x', lx - lw / 2)
-            .attr('y', ly - 10)
-            .attr('width', lw)
-            .attr('height', 20)
-            .attr('rx', 10)
-            .attr('fill', labelBg)
-            .attr('stroke', dom.color || '#1A6B6D')
-            .attr('stroke-width', 0.9)
-            .attr('opacity', 0.92);
-          bgLayer.append('text')
-            .attr('x', lx).attr('y', ly + 0.5)
-            .attr('text-anchor', 'middle')
-            .attr('dominant-baseline', 'middle')
-            .attr('fill', inkPrimary)
-            .attr('font-family', 'var(--font-mono)')
-            .attr('font-size', 9.8)
-            .attr('font-weight', 600)
-            .text(dTxt);
+        // Force Constellation halos & pill badges are placed AFTER simulation settles in updateForceClusterDecor()
+      }
+    }
+
+    function updateForceClusterDecor() {
+      clusterLabelLayer.selectAll('*').remove();
+      if (state.layout !== 'force') {
+        state.forcePillBounds = null;
+        return;
+      }
+      bgLayer.selectAll('*').remove();
+
+      var inkPrimary = cssVar('--ink-primary', '#1F272D');
+      var labelBg = cssVar('--graph-label-bg', 'rgba(245,242,235,0.95)');
+      var numDomains = Math.max(1, state.domains.length);
+
+      // Compute overall center of mass across all nodes
+      var ox = 0, oy = 0;
+      if (state.nodes.length) {
+        state.nodes.forEach(function (n) { ox += n.x; oy += n.y; });
+        ox /= state.nodes.length;
+        oy /= state.nodes.length;
+      }
+
+      var bMinX = Infinity, bMaxX = -Infinity, bMinY = Infinity, bMaxY = -Infinity;
+
+      state.domains.forEach(function (dom, i) {
+        var dNodes = state.nodes.filter(function (n) { return n.data.domain === dom.id; });
+        if (!dNodes.length) return;
+
+        var cx = 0, cy = 0;
+        dNodes.forEach(function (n) { cx += n.x; cy += n.y; });
+        cx /= dNodes.length;
+        cy /= dNodes.length;
+
+        var haloR = 0;
+        dNodes.forEach(function (n) {
+          var dist = Math.hypot(n.x - cx, n.y - cy) + nodeRadius(n);
+          if (dist > haloR) haloR = dist;
         });
+        haloR = Math.max(40, haloR + 14);
+
+        bgLayer.append('circle')
+          .attr('cx', cx).attr('cy', cy).attr('r', haloR)
+          .attr('fill', dom.color || '#1A6B6D')
+          .attr('opacity', ctx.theme === 'night' ? 0.085 : 0.055);
+
+        // Outward radial unit vector from overall center of mass
+        var dx = cx - ox;
+        var dy = cy - oy;
+        var len = Math.hypot(dx, dy);
+        var fallbackAngle = -Math.PI / 2 + (i * Math.PI * 2) / numDomains;
+        var ux = len > 1 ? dx / len : Math.cos(fallbackAngle);
+        var uy = len > 1 ? dy / len : Math.sin(fallbackAngle);
+
+        // Measure pill text accurately before placing
+        var dTxt = shorten(ctx.domainLabel(dom.id), 26);
+        var g = clusterLabelLayer.append('g').attr('class', 'ka-force-pill');
+        var rectEl = g.append('rect')
+          .attr('rx', 11)
+          .attr('ry', 11)
+          .attr('fill', labelBg)
+          .attr('stroke', dom.color || '#1A6B6D')
+          .attr('stroke-width', 1.1)
+          .attr('opacity', 0.96);
+        var dotEl = g.append('circle')
+          .attr('r', 3.4)
+          .attr('fill', dom.color || '#1A6B6D');
+        var textEl = g.append('text')
+          .attr('dominant-baseline', 'middle')
+          .attr('text-anchor', 'middle')
+          .attr('fill', inkPrimary)
+          .attr('font-family', 'var(--font-mono)')
+          .attr('font-size', 10)
+          .attr('font-weight', 600)
+          .text(dTxt);
+
+        var tw = dTxt.length * 6.3;
+        try {
+          var box = textEl.node().getBBox();
+          if (box && box.width > 0) tw = box.width;
+        } catch (_) {}
+        var lh = 22;
+        var lw = Math.max(66, tw + 26);
+
+        // Exact support distance along u so pill edge sits >= 22px outside outermost node in this cluster
+        var maxProj = -Infinity;
+        dNodes.forEach(function (n) {
+          var p = (n.x - ox) * ux + (n.y - oy) * uy + nodeRadius(n);
+          if (p > maxProj) maxProj = p;
+        });
+        var rectExt = Math.abs(ux) * (lw / 2) + Math.abs(uy) * (lh / 2);
+        var distFromOrigin = maxProj + 22 + rectExt;
+
+        // Nudge further outward if ANY node in the graph comes within 10px of the pill bounding box
+        var lx = ox + ux * distFromOrigin;
+        var ly = oy + uy * distFromOrigin;
+        for (var step = 0; step < 12; step++) {
+          var x1 = lx - lw / 2 - 10, x2 = lx + lw / 2 + 10;
+          var y1 = ly - lh / 2 - 10, y2 = ly + lh / 2 + 10;
+          var hit = false;
+          for (var ni = 0; ni < state.nodes.length; ni++) {
+            var nd = state.nodes[ni];
+            var nr = nodeRadius(nd) + 3;
+            if (nd.x + nr > x1 && nd.x - nr < x2 && nd.y + nr > y1 && nd.y - nr < y2) {
+              hit = true;
+              break;
+            }
+          }
+          if (!hit) break;
+          distFromOrigin += 12;
+          lx = ox + ux * distFromOrigin;
+          ly = oy + uy * distFromOrigin;
+        }
+
+        rectEl
+          .attr('x', lx - lw / 2)
+          .attr('y', ly - lh / 2)
+          .attr('width', lw)
+          .attr('height', lh);
+        dotEl
+          .attr('cx', lx - lw / 2 + 10.5)
+          .attr('cy', ly);
+        textEl
+          .attr('x', lx + 5)
+          .attr('y', ly + 0.5);
+
+        if (lx - lw / 2 < bMinX) bMinX = lx - lw / 2;
+        if (lx + lw / 2 > bMaxX) bMaxX = lx + lw / 2;
+        if (ly - lh / 2 < bMinY) bMinY = ly - lh / 2;
+        if (ly + lh / 2 > bMaxY) bMaxY = ly + lh / 2;
+      });
+
+      if (isFinite(bMinX)) {
+        state.forcePillBounds = { minX: bMinX, maxX: bMaxX, minY: bMinY, maxY: bMaxY };
+      } else {
+        state.forcePillBounds = null;
       }
     }
 
@@ -756,6 +858,7 @@
           .on('end', function (event, d) {
             if (!event.active && state.simulation) state.simulation.alphaTarget(0);
             d.fx = null; d.fy = null;
+            updateForceClusterDecor();
           }));
       }
 
@@ -784,34 +887,40 @@
       // Force simulation setup
       if (state.layout === 'force') {
         var numD = Math.max(1, state.domains.length);
-        var cR = 235;
+        var cR = 260;
         state.simulation = d3.forceSimulation(state.nodes)
           .force('link', d3.forceLink(state.edges).id(function (d) { return d.id; })
             .distance(function (e) { return e.kind === 'intra' ? 38 : 95; })
-            .strength(function (e) { return e.kind === 'intra' ? 0.36 : 0.08; }))
+            .strength(function (e) { return e.kind === 'intra' ? 0.36 : 0.07; }))
           .force('charge', d3.forceManyBody().strength(-72))
           .force('collide', d3.forceCollide().radius(function (d) { return nodeRadius(d) + 7; }))
           .force('clusterX', d3.forceX(function (d) {
             var a = -Math.PI / 2 + (d.domainIdx * Math.PI * 2) / numD;
             return Math.cos(a) * cR;
-          }).strength(0.24))
+          }).strength(0.28))
           .force('clusterY', d3.forceY(function (d) {
             var a = -Math.PI / 2 + (d.domainIdx * Math.PI * 2) / numD;
             return Math.sin(a) * cR;
-          }).strength(0.24))
+          }).strength(0.28))
           .on('tick', function () {
             edgeSel.attr('d', edgePath);
             nodeSel.attr('transform', function (d) { return 'translate(' + d.x + ',' + d.y + ')'; });
             labelSel.attr('transform', function (d) { return 'translate(' + d.x + ',' + (d.y + nodeRadius(d) + 12) + ')'; });
+          })
+          .on('end', function () {
+            updateForceClusterDecor();
           });
 
-        // Pre-tick to deliver an already-calm constellation on first frame
+        // Pre-settle fully before placing halos, pill badges & framing camera (zero post-fit drift)
         state.simulation.stop();
-        for (var t = 0; t < 110; t++) state.simulation.tick();
+        for (var t = 0; t < 160; t++) state.simulation.tick();
         edgeSel.attr('d', edgePath);
         nodeSel.attr('transform', function (d) { return 'translate(' + d.x + ',' + d.y + ')'; });
         labelSel.attr('transform', function (d) { return 'translate(' + d.x + ',' + (d.y + nodeRadius(d) + 12) + ')'; });
-        state.simulation.alpha(0.08).restart();
+        updateForceClusterDecor();
+      } else {
+        clusterLabelLayer.selectAll('*').remove();
+        state.forcePillBounds = null;
       }
 
       svg.on('click', function () {
@@ -1069,8 +1178,15 @@
         minX = -565; maxX = 565;
         minY = -475; maxY = 475;
       } else {
-        minX -= 115; maxX += 115;
-        minY -= 90; maxY += 90;
+        if (state.forcePillBounds) {
+          minX = Math.min(minX - 20, state.forcePillBounds.minX) - 24;
+          maxX = Math.max(maxX + 20, state.forcePillBounds.maxX) + 24;
+          minY = Math.min(minY - 20, state.forcePillBounds.minY) - 20;
+          maxY = Math.max(maxY + 20, state.forcePillBounds.maxY) + 20;
+        } else {
+          minX -= 130; maxX += 130;
+          minY -= 100; maxY += 100;
+        }
       }
 
       var bw = Math.max(200, maxX - minX);
@@ -1148,17 +1264,22 @@
         applyVisualState();
       },
       refreshLanguage: function () {
-        var geom = state.layout === 'river'
-          ? computeRiverPositions()
-          : (state.layout === 'radial' ? computeRadialPositions() : { worldW: 860, worldH: 760 });
-        drawBackground(geom);
+        if (state.layout === 'force') {
+          updateForceClusterDecor();
+          fitToView(false);
+        } else {
+          var geom = state.layout === 'river' ? computeRiverPositions() : computeRadialPositions();
+          drawBackground(geom);
+        }
         refreshLabels();
       },
       refreshTheme: function () {
-        var geom = state.layout === 'river'
-          ? computeRiverPositions()
-          : (state.layout === 'radial' ? computeRadialPositions() : { worldW: 860, worldH: 760 });
-        drawBackground(geom);
+        if (state.layout === 'force') {
+          updateForceClusterDecor();
+        } else {
+          var geom = state.layout === 'river' ? computeRiverPositions() : computeRadialPositions();
+          drawBackground(geom);
+        }
         applyVisualState();
       },
       zoomIn: function () {
