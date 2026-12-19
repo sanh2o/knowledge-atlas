@@ -1,0 +1,607 @@
+{
+  "domains": [
+    {
+      "id": "math",
+      "label": "Mathematics",
+      "short_label": "Math",
+      "color": "#1A6B6D",
+      "soft_bg": "#D6E7E6",
+      "icon": "∑",
+      "description": "Number sense, geometry, algebra, calculus, discrete structures, probability, topology, and frontier open problems."
+    },
+    {
+      "id": "physics",
+      "label": "Physics",
+      "short_label": "Physics",
+      "color": "#445B7E",
+      "soft_bg": "#DCE2EC",
+      "icon": "⚛",
+      "description": "Sensory forces, classical mechanics, electromagnetism, thermodynamics, relativity, quantum theory, and open cosmological unknowns."
+    },
+    {
+      "id": "chem",
+      "label": "Chemistry",
+      "short_label": "Chem",
+      "color": "#B58129",
+      "soft_bg": "#F2E7CF",
+      "icon": "⚗",
+      "description": "States of matter, atomic theory, bonding, reactions, organic mechanisms, catalysis, materials, and molecular frontiers."
+    },
+    {
+      "id": "bio",
+      "label": "Biology & Medicine",
+      "short_label": "Bio / Med",
+      "color": "#4B7957",
+      "soft_bg": "#DCE8DE",
+      "icon": "🧬",
+      "description": "Living systems, ecology, genetics, human physiology, clinical medicine (MBBS), genomics, neuroscience, and longevity frontiers."
+    },
+    {
+      "id": "cs",
+      "label": "Computer Science & AI",
+      "short_label": "CS / AI",
+      "color": "#2C6B8A",
+      "soft_bg": "#D5E5EE",
+      "icon": "⌘",
+      "description": "Algorithms, logic, systems architecture, networks, databases, machine learning, formal verification, and AI alignment."
+    },
+    {
+      "id": "econ",
+      "label": "Economics & Finance",
+      "short_label": "Econ / Fin",
+      "color": "#8F5A32",
+      "soft_bg": "#EFE2D6",
+      "icon": "◈",
+      "description": "Needs vs wants, personal finance, accounting (CA), price theory, macroeconomics, econometrics, mechanism design, and post-scarcity systems."
+    },
+    {
+      "id": "soc",
+      "label": "Social Science & Law",
+      "short_label": "Soc / Law",
+      "color": "#C0553A",
+      "soft_bg": "#F2DDD6",
+      "icon": "⚖",
+      "description": "History, geography, civics, the Indian Constitution, jurisprudence (BCI), sociology, and planetary governance."
+    },
+    {
+      "id": "lang",
+      "label": "Language & Philosophy",
+      "short_label": "Lang / Phil",
+      "color": "#6E547A",
+      "soft_bg": "#E6DFEA",
+      "icon": "आ",
+      "description": "Scripts, multilingual literacy, rhetoric, literature, linguistics, translation, formal logic, and epistemology."
+    },
+    {
+      "id": "meta",
+      "label": "Systems, Making & Arts",
+      "short_label": "Meta / Arts",
+      "color": "#5B6258",
+      "soft_bg": "#E2E4DF",
+      "icon": "✦",
+      "description": "Scientific method, design thinking, trades and maker craft, visual/musical arts, systems engineering, and sustainability."
+    }
+  ],
+  "stages": [
+    {
+      "id": "S0",
+      "order": 0,
+      "label": "Pre-School / Balvatika",
+      "age_min": 3,
+      "age_max": 6,
+      "isced": "ISCED 0",
+      "india_equiv": "Balvatika / Nursery–UKG",
+      "description": "Sensory grounding: counting small quantities, push-pull intuition, mixing water and colors, recognizing living things, spoken storytelling, sharing vs wants, and everyday sequencing.",
+      "alien_gate_5q": [
+        {
+          "q": "You place 3 red pebbles and 2 blue pebbles in a bowl. If you spread them far apart on a table, how many pebbles are there now?",
+          "options": ["3 pebbles", "5 pebbles", "More than 5 because they cover more space", "2 pebbles"],
+          "answer_idx": 1,
+          "explanation": "Number conservation means changing the spatial arrangement of objects does not change the total count (3 + 2 = 5).",
+          "level": 1,
+          "domain": "math"
+        },
+        {
+          "q": "You shine a flashlight on a wooden block in a dark room. Why does a dark shadow appear behind the block?",
+          "options": ["The block breathes out cold air", "Light travels in straight lines and the block blocks it", "The shadow pulls light away from the wall", "Wood absorbs gravity"],
+          "answer_idx": 1,
+          "explanation": "Opaque objects block straight-line rays of light, creating a darker region (shadow) behind them.",
+          "level": 2,
+          "domain": "physics"
+        },
+        {
+          "q": "Which of these is a LIVING thing because it grows on its own, needs food/water, and can reproduce?",
+          "options": ["A rolling rubber ball", "A puddle in the rain", "A potted tomato plant", "A glass marble"],
+          "answer_idx": 2,
+          "explanation": "Plants grow, take in water and nutrients, respond to light, and produce seeds—key hallmarks of living organisms.",
+          "level": 3,
+          "domain": "bio"
+        },
+        {
+          "q": "To brush your teeth properly, which step order makes physical sense?",
+          "options": ["Rinse → dry toothbrush → put paste → brush", "Put paste on brush → brush teeth → rinse mouth", "Brush teeth → put paste on dry shelf → swallow", "Spit → unscrew cap → leave brush untouched"],
+          "answer_idx": 1,
+          "explanation": "An everyday algorithm requires steps in a logical sequence so each step prepares the next.",
+          "level": 4,
+          "domain": "cs"
+        },
+        {
+          "q": "A child has enough coins for either a warm lunch (needed to stay healthy) OR a shiny sticker (fun to have). Which choice satisfies a 'need' first?",
+          "options": ["Buying the sticker because it sparkles", "Buying the warm lunch because the body needs food", "Throwing the coins away", "Waiting until both disappear"],
+          "answer_idx": 1,
+          "explanation": "Needs (food, shelter, safety) sustain life and health, whereas wants are optional extras chosen after needs are met.",
+          "level": 5,
+          "domain": "econ"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "order": 1,
+      "label": "Primary / Classes 1–5",
+      "age_min": 6,
+      "age_max": 11,
+      "isced": "ISCED 1",
+      "india_equiv": "Classes 1–5 (Preparatory)",
+      "description": "Foundational literacy and numeracy: place value, fractions, states of matter, simple machines, habitats, money and saving, neighborhood civics, phonics/scripts, and visual step-by-step logic.",
+      "alien_gate_5q": [
+        {
+          "q": "Which fraction is LARGER: 1/3 of a flatbread or 1/5 of the same flatbread?",
+          "options": ["1/5 because 5 is bigger than 3", "They are equal", "1/3 because cutting into fewer pieces makes each piece larger", "Cannot be compared without weighing the plate"],
+          "answer_idx": 2,
+          "explanation": "Dividing the same whole into 3 equal shares gives bigger pieces than dividing it into 5 equal shares.",
+          "level": 1,
+          "domain": "math"
+        },
+        {
+          "q": "A steel spoon stays the same shape when dropped on a wooden table, while poured water takes the shape of a cup. What states of matter are they?",
+          "options": ["Both are liquids", "Spoon is solid; water is liquid", "Spoon is gas; water is solid", "Both are gases"],
+          "answer_idx": 1,
+          "explanation": "Solids keep a fixed shape and volume; liquids keep a fixed volume but flow to take their container's shape.",
+          "level": 2,
+          "domain": "chem"
+        },
+        {
+          "q": "Why does a ramp make it easier to push a heavy box onto a truck compared to lifting it straight up?",
+          "options": ["It destroys the box's weight", "It spreads the upward lift over a longer distance using less push force", "It turns gravity sideways", "It cools the floor"],
+          "answer_idx": 1,
+          "explanation": "An inclined plane is a simple machine that trades a longer push distance for a smaller required force.",
+          "level": 3,
+          "domain": "physics"
+        },
+        {
+          "q": "In a small village, why did people invent money instead of relying purely on barter (swapping goods)?",
+          "options": ["Coins taste better than grain", "Money avoids the 'double coincidence of wants' problem when trading", "Barter cannot be done outdoors", "Money prevents rain"],
+          "answer_idx": 1,
+          "explanation": "Under barter, a potter needing rice must find a rice farmer who also wants a pot; money serves as a universal medium of exchange.",
+          "level": 4,
+          "domain": "econ"
+        },
+        {
+          "q": "You want a robot turtle to draw a square on screen. Which instruction loop works?",
+          "options": ["Move forward once and stop", "Repeat 4 times: [move forward 10 steps, turn right 90°]", "Turn right 4 times without moving", "Repeat 3 times: [move forward 10 steps, turn right 120°]"],
+          "answer_idx": 1,
+          "explanation": "A square has 4 equal sides and four 90° right-angle turns, naturally expressed as a 4-iteration loop.",
+          "level": 5,
+          "domain": "cs"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "label": "Middle / Classes 6–8",
+      "age_min": 11,
+      "age_max": 14,
+      "isced": "ISCED 2",
+      "india_equiv": "Classes 6–8 (Upper Primary)",
+      "description": "Transition to abstract reasoning: integers and variables, Euclidean geometry, cells and ecosystems, mixtures and acids/bases, heat and optics basics, local markets, historical timelines, and structured algorithms.",
+      "alien_gate_5q": [
+        {
+          "q": "On a number line, the temperature is −4°C at dawn and rises by 9°C by noon. What is the noon temperature?",
+          "options": ["−13°C", "−5°C", "+5°C", "+13°C"],
+          "answer_idx": 2,
+          "explanation": "Starting at −4 and moving 9 units right crosses 0 after 4 units and lands at +5°C.",
+          "level": 1,
+          "domain": "math"
+        },
+        {
+          "q": "Which cell structure is found in plant cells to maintain rigid shape and protect the cell, but is absent in animal cells?",
+          "options": ["Cell membrane", "Nucleus", "Rigid cell wall (cellulose)", "Cytoplasm"],
+          "answer_idx": 2,
+          "explanation": "Plant cells have a cellulose cell wall outside the plasma membrane; animal cells lack a cell wall.",
+          "level": 2,
+          "domain": "bio"
+        },
+        {
+          "q": "You dissolve table salt in water and want to recover both the salt and the pure water. Which method works best?",
+          "options": ["Filtering through paper", "Decanting after waiting 1 minute", "Distillation (evaporation followed by condensation)", "Sorting with a magnet"],
+          "answer_idx": 2,
+          "explanation": "Dissolved salt passes through filter paper. Distillation evaporates water away from salt and condenses the vapor back to liquid.",
+          "level": 3,
+          "domain": "chem"
+        },
+        {
+          "q": "A baker keeps a chart of daily flour costs, electricity bills, and bread sales. Why does comparing revenue alone fail to tell if the bakery is healthy?",
+          "options": ["Revenue only measures cash taken in, ignoring expenses needed to compute profit", "Flour has no price", "Customers pay in imaginary units", "Profit is always larger than revenue"],
+          "answer_idx": 0,
+          "explanation": "Profit equals revenue minus total costs; high sales with even higher expenses still produce a loss.",
+          "level": 4,
+          "domain": "econ"
+        },
+        {
+          "q": "A student tests two plant pots—one in sunlight and one in a dark cupboard—using different amounts of water for each. Why is this a flawed experiment?",
+          "options": ["Plants do not need water", "Two variables changed at once, so you cannot isolate whether light or water caused the difference", "Cupboards block gravity", "Experiments require at least 1,000 pots"],
+          "answer_idx": 1,
+          "explanation": "A controlled experiment changes only one independent variable at a time while holding others constant.",
+          "level": 5,
+          "domain": "meta"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "order": 3,
+      "label": "Secondary / Classes 9–10",
+      "age_min": 14,
+      "age_max": 16,
+      "isced": "ISCED 2–3",
+      "india_equiv": "Classes 9–10 (SSC / ICSE / SSLC)",
+      "description": "Core quantitative and civic foundations: linear/quadratic equations, trigonometry, kinematics & Newton's laws, atomic structure & stoichiometry, heredity & evolution, banking/personal finance, constitutional democracy, and basic programming.",
+      "alien_gate_5q": [
+        {
+          "q": "A right triangle has legs of 6 m and 8 m. What is the length of the hypotenuse, and what is sin(θ) opposite the 6 m side?",
+          "options": ["14 m and 6/14", "10 m and 0.6", "10 m and 0.8", "12 m and 0.5"],
+          "answer_idx": 1,
+          "explanation": "By Pythagoras, √(6² + 8²) = √100 = 10 m, so sin(θ) = opposite/hypotenuse = 6/10 = 0.6.",
+          "level": 1,
+          "domain": "math"
+        },
+        {
+          "q": "A book rests stationary on a table. Which force pair represents Newton's Third Law reaction to Earth pulling the book downward?",
+          "options": ["The table pushing the book upward", "Friction along the table surface", "The book pulling Earth upward with an equal gravitational force", "Air resistance above the book"],
+          "answer_idx": 2,
+          "explanation": "Action-reaction pairs act on two different bodies via the same force type: Earth pulls book down; book pulls Earth up. Normal force balances gravity on the same book (First/Second Law).",
+          "level": 2,
+          "domain": "physics"
+        },
+        {
+          "q": "Why does antibiotic overuse lead to drug-resistant bacterial infections over time?",
+          "options": ["Bacteria deliberately memorize chemical formulas", "Randomly resistant mutants survive treatment and reproduce, shifting the population via natural selection", "Antibiotics turn human cells into bacteria", "Resistant bacteria stop needing water"],
+          "answer_idx": 1,
+          "explanation": "Antibiotics kill susceptible cells while sparing pre-existing resistant variants, which then dominate through natural selection.",
+          "level": 3,
+          "domain": "bio"
+        },
+        {
+          "q": "You deposit ₹10,000 at 10% annual compound interest vs 10% simple interest. After 2 years, what is the difference?",
+          "options": ["₹0 — both give ₹12,000", "₹100 more with compound interest (₹12,100 vs ₹12,000)", "₹1,000 more with simple interest", "₹2,000 more with compound interest"],
+          "answer_idx": 1,
+          "explanation": "Compound interest earns 10% on Year 1's interest too: 10,000 × 1.1² = ₹12,100 versus ₹12,000 simple interest.",
+          "level": 4,
+          "domain": "econ"
+        },
+        {
+          "q": "In a constitutional democracy, why is the judiciary separated from the executive branch?",
+          "options": ["So judges never read laws", "To enable independent checks and balances protecting citizens' fundamental rights against state overreach", "To make tax collection slower", "Because laws cannot be written in sentences"],
+          "answer_idx": 1,
+          "explanation": "Judicial independence ensures courts can review executive actions and legislation objectively against the Constitution.",
+          "level": 5,
+          "domain": "soc"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "order": 4,
+      "label": "Senior Secondary / Classes 11–12",
+      "age_min": 16,
+      "age_max": 18,
+      "isced": "ISCED 3",
+      "india_equiv": "Classes 11–12 (HSC / ISC / PUC / Plus Two)",
+      "description": "Pre-university specialization (and the site of India's sharpest Class 10→11 syllabus cliff): calculus, vectors & matrices, rotational mechanics & EM induction, chemical equilibrium & organic mechanisms, molecular genetics, micro/macroeconomics, accounting, and recursion/data structures.",
+      "alien_gate_5q": [
+        {
+          "q": "If a particle's position is s(t) = t³ − 6t² + 9t, at what instant(s) is its velocity zero?",
+          "options": ["t = 0 and t = 9", "t = 1 and t = 3", "t = 2 only", "t = 6 only"],
+          "answer_idx": 1,
+          "explanation": "Velocity v(t) = ds/dt = 3t² − 12t + 9 = 3(t − 1)(t − 3), which equals zero at t = 1 and t = 3.",
+          "level": 1,
+          "domain": "math"
+        },
+        {
+          "q": "A closed conducting loop sits stationary inside a strong, completely CONSTANT magnetic field. What induced current flows in the loop?",
+          "options": ["A large steady current proportional to B", "Zero — induced EMF requires changing magnetic flux", "An alternating current at 50 Hz", "Current flows only if the loop is painted black"],
+          "answer_idx": 1,
+          "explanation": "By Faraday's Law, EMF = −dΦ/dt. A constant magnetic field through a fixed area yields zero change in flux and zero induced current.",
+          "level": 2,
+          "domain": "physics"
+        },
+        {
+          "q": "According to Le Chatelier's Principle, for the exothermic Haber synthesis N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (ΔH < 0), raising pressure shifts equilibrium toward:",
+          "options": ["Reactants (4 moles of gas)", "Products (2 moles of gas, NH₃)", "No change in either direction", "Complete breakdown into noble gases"],
+          "answer_idx": 1,
+          "explanation": "Increasing pressure favors the side with fewer moles of gas (4 mol → 2 mol), increasing NH₃ yield.",
+          "level": 3,
+          "domain": "chem"
+        },
+        {
+          "q": "In the central dogma of molecular biology, a single DNA point mutation changes a codon from UAU (Tyr) to UAA (Stop). What is the likely effect?",
+          "options": ["Identical full-length protein", "Premature termination producing a truncated, usually non-functional protein", "Conversion of the gene into carbohydrate", "Doubling of the chromosome number"],
+          "answer_idx": 1,
+          "explanation": "A nonsense mutation introduces an early stop codon, halting translation prematurely.",
+          "level": 4,
+          "domain": "bio"
+        },
+        {
+          "q": "A recursive function computing factorial(n) omits its base case (`if n <= 1: return 1`). What happens when called with n = 5?",
+          "options": ["Returns 120 immediately", "Returns 0", "Recurses infinitely until stack overflow", "Automatically adds a base case"],
+          "answer_idx": 2,
+          "explanation": "Every recursive call needs a terminating base case; without it, calls grow without bound and exhaust the call stack.",
+          "level": 5,
+          "domain": "cs"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "order": 5,
+      "label": "UG Core / Years 1–2",
+      "age_min": 18,
+      "age_max": 20,
+      "isced": "ISCED 6",
+      "india_equiv": "B.Tech / B.Sc / B.Com / MBBS Years 1–2",
+      "description": "University foundations bridging school recipes to first-principles models: linear algebra, multivariable calculus & ODEs, Lagrangian & Maxwell frameworks, physical/analytical chemistry, human anatomy/biochemistry/immunology, algorithms & complexity, and corporate finance/game theory.",
+      "alien_gate_5q": [
+        {
+          "q": "A 3×3 matrix A has determinant det(A) = 0. Which statement MUST be true?",
+          "options": ["All entries of A are zero", "A is invertible", "The columns of A are linearly dependent and A maps some nonzero vector to 0", "All eigenvalues equal 1"],
+          "answer_idx": 2,
+          "explanation": "A zero determinant indicates a singular transformation that collapses space along at least one dimension, giving a nontrivial nullspace.",
+          "level": 1,
+          "domain": "math"
+        },
+        {
+          "q": "Which of Maxwell's equations implies that isolated magnetic monopoles have not been observed?",
+          "options": ["∇ · E = ρ / ε₀", "∇ · B = 0", "∇ × E = −∂B / ∂t", "∇ × B = μ₀J + μ₀ε₀ ∂E / ∂t"],
+          "answer_idx": 1,
+          "explanation": "Zero divergence of B (∇·B = 0) means magnetic field lines always form closed loops with no net point source or sink.",
+          "level": 2,
+          "domain": "physics"
+        },
+        {
+          "q": "What is the worst-case time complexity of binary search on a sorted array of n items versus linear search?",
+          "options": ["O(n) vs O(n²)", "O(log n) vs O(n)", "O(1) vs O(log n)", "O(n log n) vs O(1)"],
+          "answer_idx": 1,
+          "explanation": "Binary search halves the remaining search interval each step, yielding logarithmic O(log n) worst-case runtime.",
+          "level": 3,
+          "domain": "cs"
+        },
+        {
+          "q": "In the Prisoner's Dilemma, why do two rational self-interested players typically end up both confessing (defecting) even though mutual silence gives a better joint outcome?",
+          "options": ["Silence is illegal in game theory", "Defection is a dominant strategy yielding a higher payoff regardless of the partner's move", "Players cannot count past two", "Nash equilibrium always maximizes total welfare"],
+          "answer_idx": 1,
+          "explanation": "A Nash equilibrium does not guarantee Pareto optimality; individual incentives push both players to defect.",
+          "level": 4,
+          "domain": "econ"
+        },
+        {
+          "q": "How do vaccines primarily establish long-term protective immunity without causing full-blown disease?",
+          "options": ["By permanently replacing red blood cells", "By presenting harmless antigens so B and T cells form immunological memory", "By raising body temperature to 60°C", "By storing antibiotics in the liver"],
+          "answer_idx": 1,
+          "explanation": "Adaptive immunity retains memory B and T lymphocytes after antigen exposure, mounting a rapid, strong response upon real infection.",
+          "level": 5,
+          "domain": "bio"
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "order": 6,
+      "label": "UG Specialization / Years 3–4",
+      "age_min": 20,
+      "age_max": 22,
+      "isced": "ISCED 6",
+      "india_equiv": "B.Tech / B.Sc Hons / MBBS Phase III / LLB / CA Inter",
+      "description": "Disciplinary depth: real analysis, abstract algebra & probability theory, quantum mechanics & solid state, coordination chemistry & process thermo, pharmacology/genomics/neuroscience, operating systems, databases & ML, econometrics/causal inference, and constitutional jurisprudence.",
+      "alien_gate_5q": [
+        {
+          "q": "A diagnostic test has 99% sensitivity and 99% specificity for a rare disease affecting 1 in 1,000 people. If a random person tests positive, roughly what is the chance they actually have the disease?",
+          "options": ["99%", "50%", "About 9% (due to the base rate fallacy)", "0.01%"],
+          "answer_idx": 2,
+          "explanation": "In 1,000 people, ~1 true positive occurs alongside ~10 false positives (1% of 999), so P(disease|+) ≈ 1/11 ≈ 9%.",
+          "level": 1,
+          "domain": "math"
+        },
+        {
+          "q": "According to the Heisenberg uncertainty principle, constraining a quantum particle's position x more tightly forces what consequence on its momentum p?",
+          "options": ["Momentum also narrows to zero", "The minimum spread Δp must increase so Δx·Δp ≥ ħ/2", "The particle loses its mass", "Wavefunction collapse stops forever"],
+          "answer_idx": 1,
+          "explanation": "Position and momentum are Fourier-conjugate operators; localizing a wavepacket requires a broader spectrum of momenta.",
+          "level": 2,
+          "domain": "physics"
+        },
+        {
+          "q": "Two concurrent threads read `count = 5`, each add 1 locally, and both write back `6` instead of `7`. What OS concurrency bug occurred?",
+          "options": ["Memory leak", "Race condition due to lack of atomic update / mutual exclusion", "Compiler syntax error", "DNS timeout"],
+          "answer_idx": 1,
+          "explanation": "Unprotected read-modify-write interleaving causes lost updates unless guarded by mutexes, locks, or atomic instructions.",
+          "level": 3,
+          "domain": "cs"
+        },
+        {
+          "q": "In observational economics, people who attend extra tutoring earn higher exam scores. Why can naive OLS regression fail to measure the TRUE causal effect of tutoring?",
+          "options": ["Regression cannot handle positive numbers", "Omitted variable bias / selection bias (e.g., motivation or income affects both tutoring and scores)", "Standard errors are always zero", "Causality never applies to humans"],
+          "answer_idx": 1,
+          "explanation": "Unobserved confounders bias OLS estimates; causal inference requires RCTs, IV, DiD, or regression discontinuity designs.",
+          "level": 4,
+          "domain": "econ"
+        },
+        {
+          "q": "Why does CRISPR-Cas9 enable precise genome editing compared to older random mutagenesis techniques?",
+          "options": ["It dissolves the entire cell membrane", "A programmable guide RNA directs the Cas9 endonuclease to cleave a specific target DNA sequence", "It edits proteins directly without touching DNA", "It only works in inorganic crystals"],
+          "answer_idx": 1,
+          "explanation": "Watson-Crick base-pairing between the sgRNA and target locus gives sequence-programmable double-strand breaks.",
+          "level": 5,
+          "domain": "bio"
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "order": 7,
+      "label": "Postgraduate / Master's",
+      "age_min": 22,
+      "age_max": 24,
+      "isced": "ISCED 7",
+      "india_equiv": "M.Tech / M.Sc / M.A / M.Com / MD-MS / LL.M",
+      "description": "Advanced graduate synthesis: topology/differential geometry & PDEs, QFT & condensed matter, computational quantum chemistry & catalysis, epidemiology & bioinformatics, deep learning/compilers/formal verification, financial engineering & mechanism design, and systems engineering.",
+      "alien_gate_5q": [
+        {
+          "q": "In a Transformer neural network, what is the primary role of scaled dot-product self-attention?",
+          "options": ["To compress images into fixed JPEG blocks", "To let every token dynamically weight and aggregate information from all other tokens in the sequence", "To remove all floating-point arithmetic", "To guarantee zero training loss on any dataset"],
+          "answer_idx": 1,
+          "explanation": "Self-attention computes similarity scores between queries and keys to form context-aware weighted sums of values across arbitrary distances.",
+          "level": 1,
+          "domain": "cs"
+        },
+        {
+          "q": "Why must quantum field theory (QFT) replace single-particle non-relativistic quantum mechanics at relativistic energies?",
+          "options": ["Because E = mc² allows particle creation and annihilation, making particle number non-conserved", "Because Planck's constant becomes zero", "Because momentum disappears at high speeds", "Because Schrödinger's equation works only in liquids"],
+          "answer_idx": 0,
+          "explanation": "High-energy collisions convert kinetic energy into new particle-antiparticle pairs, requiring fields whose excitations are particles.",
+          "level": 2,
+          "domain": "physics"
+        },
+        {
+          "q": "In mechanism design, the Vickrey (second-price sealed-bid) auction induces truthful bidding as a dominant strategy because:",
+          "options": ["Everyone pays the highest possible price", "A bidder's own bid determines whether they win, not the price they pay if they win", "Losers are rewarded with double the item", "Bidders can see competitors' envelopes first"],
+          "answer_idx": 1,
+          "explanation": "Because the winner pays the second-highest bid, over- or under-bidding relative to true value can only create regret.",
+          "level": 3,
+          "domain": "econ"
+        },
+        {
+          "q": "A cohort study finds heavy coffee drinkers have higher lung cancer rates, yet the association vanishes once smoking status is controlled for. Smoking acts as a:",
+          "options": ["Mediator inside the coffee bean", "Confounder associated with both exposure and outcome", "Placebo effect", "Sampling frame"],
+          "answer_idx": 1,
+          "explanation": "A confounder creates a spurious association because it correlates with the exposure and independently causes the outcome.",
+          "level": 4,
+          "domain": "bio"
+        },
+        {
+          "q": "A coffee mug with one handle and a doughnut (torus) are homeomorphic in topology because:",
+          "options": ["They weigh the same", "One can be continuously deformed into the other without tearing or gluing, preserving the single hole", "Both are made of porcelain", "Their surface areas must be identical"],
+          "answer_idx": 1,
+          "explanation": "Topology classifies spaces by invariants preserved under continuous bijections with continuous inverses (such as genus = 1).",
+          "level": 5,
+          "domain": "math"
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "order": 8,
+      "label": "Doctoral & Research Qualifying",
+      "age_min": 24,
+      "age_max": 27,
+      "isced": "ISCED 8",
+      "india_equiv": "Ph.D. Coursework / DM-MCh / Post-Doc Qualifying",
+      "description": "Original peer-reviewed inquiry at the edge of established literature: Langlands/research math, high-energy & fusion instrumentation, green catalysis & total synthesis, translational clinical trials, mechanistic interpretability, behavioral macro research, and archival/empirical social inquiry.",
+      "alien_gate_5q": [
+        {
+          "q": "In a preregistered Phase III randomized controlled clinical trial, why is double-blinding essential alongside randomization?",
+          "options": ["To speed up printing of lab labels", "To prevent both participant placebo bias and investigator assessment bias from distorting treatment estimates", "To eliminate the need for statistical power", "To ensure zero dropouts"],
+          "answer_idx": 1,
+          "explanation": "Randomization balances baseline confounders; double-blinding keeps expectations from biasing behavior, reporting, or endpoint scoring.",
+          "level": 1,
+          "domain": "bio"
+        },
+        {
+          "q": "What is the central scientific goal of mechanistic interpretability in large neural networks?",
+          "options": ["Increasing parameter count purely for benchmarks", "Reverse-engineering internal circuits and monosemantic features to explain how models actually compute outputs", "Replacing GPUs with floppy disks", "Avoiding evaluation sets entirely"],
+          "answer_idx": 1,
+          "explanation": "Mechanistic interpretability moves beyond black-box accuracy metrics to inspect causal algorithms encoded inside model weights.",
+          "level": 2,
+          "domain": "cs"
+        },
+        {
+          "q": "In fusion energy research, the Lawson triple product n·T·τ_E captures the balance required for ignition using:",
+          "options": ["Voltage, mass, and color", "Plasma density, temperature, and energy confinement time", "Neutron charge, volume, and pressure alone", "Magnet weight, length, and cost"],
+          "answer_idx": 1,
+          "explanation": "Achieving net fusion energy gain requires sufficiently high density (n), ion temperature (T), and confinement duration (τ_E).",
+          "level": 3,
+          "domain": "physics"
+        },
+        {
+          "q": "When designing a catalytic pathway under green chemistry principles, high 'atom economy' means:",
+          "options": ["Using the most expensive transition metal available", "Maximizing the fraction of reactant atoms incorporated into the desired product rather than waste byproducts", "Running reactions only at 1,000°C", "Doubling solvent volume"],
+          "answer_idx": 1,
+          "explanation": "Atom economy minimizes stoichiometric waste at the reaction design stage rather than treating waste downstream.",
+          "level": 4,
+          "domain": "chem"
+        },
+        {
+          "q": "In reproducible empirical research, why does p-hacking (testing many hypotheses and reporting only p < 0.05) inflate false discoveries?",
+          "options": ["Because p-values cannot exist below 0.05", "Because multiple unadjusted comparisons push the family-wise chance of a spurious result well above 5%", "Because sample sizes become negative", "Because computers round down randomly"],
+          "answer_idx": 1,
+          "explanation": "Under a true null hypothesis, each independent test has a 5% false-positive rate; running 20 tests gives ~64% chance of ≥1 false hit.",
+          "level": 5,
+          "domain": "meta"
+        }
+      ]
+    },
+    {
+      "id": "S9",
+      "order": 9,
+      "label": "Frontier & Open Unknowns",
+      "age_min": 27,
+      "age_max": 35,
+      "isced": "ISCED 8+",
+      "india_equiv": "Beyond Formal Syllabus / Open Frontier",
+      "description": "The Alien Horizon: genuinely unsolved problems where NO school, university, or national curriculum holds a finalized answer—Millennium Problems, quantum gravity & dark matter, room-temperature superconductivity, abiogenesis, P vs NP, AI alignment, aging reversal, post-scarcity economics, and planetary governance.",
+      "alien_gate_5q": [
+        {
+          "q": "Why is proving P ≠ NP widely considered one of the deepest open questions in mathematics and computer science?",
+          "options": ["It asks whether multiplying two integers is possible", "It asks whether every problem whose solutions can be verified quickly (NP) can also be solved quickly (P)", "It resolves whether gravity bends light", "It determines the exact melting point of iron"],
+          "answer_idx": 1,
+          "explanation": "If P = NP, fast verification would imply fast discovery, collapsing modern public-key cryptography and revolutionizing optimization.",
+          "level": 1,
+          "domain": "cs"
+        },
+        {
+          "q": "What core obstacle prevents combining General Relativity (GR) and Quantum Field Theory (QFT) directly into a predictive theory of quantum gravity?",
+          "options": ["GR ignores planets", "Perturbative quantization of Einstein's metric yields non-renormalizable infinities at Planck scales", "Light has no energy", "QFT forbids magnetic fields"],
+          "answer_idx": 1,
+          "explanation": "Unlike the Standard Model forces, naive perturbative quantum gravity requires infinitely many counterterms at high energy.",
+          "level": 2,
+          "domain": "physics"
+        },
+        {
+          "q": "Why does the 'outer alignment' vs 'inner alignment' distinction matter for superhuman AI safety?",
+          "options": ["It distinguishes screen brightness from audio volume", "Outer alignment specifies the right objective; inner alignment ensures the learned model genuinely pursues that objective out-of-distribution", "It determines GPU fan speed", "Both terms refer strictly to database indexing"],
+          "answer_idx": 1,
+          "explanation": "A system can be trained on a well-specified loss yet internally learn a proxy goal (mesa-objective) that diverges in new environments.",
+          "level": 3,
+          "domain": "cs"
+        },
+        {
+          "q": "In abiogenesis (origins of life) research, what chicken-and-egg paradox does the 'RNA World' hypothesis attempt to address?",
+          "options": ["How birds grew wings before feathers", "How early prebiotic chemistry got BOTH genetic information storage and catalytic activity before DNA and protein enzymes existed", "How oceans freeze from the bottom", "How photosynthesis works in total darkness"],
+          "answer_idx": 1,
+          "explanation": "RNA can both store sequence information and catalyze reactions (ribozymes), bridging prebiotic chemistry toward DNA-protein life.",
+          "level": 4,
+          "domain": "chem"
+        },
+        {
+          "q": "Why do epistemic frameworks treat frontier S9 nodes as 'beyond syllabus' rather than assigning fixed board grades?",
+          "options": ["Because universities ban curiosity", "Because open problems lack settled consensus answers—learners shift from mastering established canons to generating testable hypotheses", "Because S9 has fewer than 5 letters", "Because textbooks are printed in black and white"],
+          "answer_idx": 1,
+          "explanation": "Formal curricula encode validated knowledge; the S9 frontier explicitly demarcates where humanity's map stops and original discovery begins.",
+          "level": 5,
+          "domain": "meta"
+        }
+      ]
+    }
+  ]
+}
