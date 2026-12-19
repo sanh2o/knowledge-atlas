@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="mineral">
+<html lang="en" data-theme="night">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KnowledgeAtlas (VidyaVishwa) — Pre-School to Frontier Syllabus Universe</title>
   <meta name="description" content="An interactive, unbroken evolutionary syllabus atlas from Pre-School (age 3) to Frontier Open Unknowns (age 27+), comparing 13 Indian curricula against 7 global benchmarks with 5-question mastery gates across 12 languages." />
-  <meta name="theme-color" content="#2A343B" />
+  <meta name="theme-color" content="#0A1020" />
 
   <!-- Open Graph / Twitter Card -->
   <meta property="og:type" content="website" />
@@ -19,29 +19,78 @@
   <meta name="twitter:description" content="Pre-School to Frontier syllabus graph comparing 13 Indian curricula vs 7 global benchmarks with 5Q mastery gates in 12 languages." />
   <meta name="twitter:image" content="og-card.png" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232A343B'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%238FC7C6' stroke-width='2.2' stroke-dasharray='4 3'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%23D6E7E6' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%231A6B6D' stroke='%23F2EFE8' stroke-width='1.5'/%3E%3Ccircle cx='51' cy='25' r='3.5' fill='%23C0553A'/%3E%3Ccircle cx='21' cy='16' r='3' fill='%23B58129'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1020'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%2314B8A6' stroke-width='2.4' stroke-dasharray='5 3'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23A78BFA' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%2338BDF8'/%3E%3Ccircle cx='51' cy='23' r='3.6' fill='%23FB7185'/%3E%3Ccircle cx='19' cy='15' r='3.2' fill='%23F59E0B'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Editorial Masthead -->
+  <!-- Single Slim Glass Header (56px desktop, 50px mobile) -->
   <header class="masthead" role="banner">
     <div class="masthead-inner">
       <div class="brand-block">
-        <div class="brand-kicker" id="brand-kicker">VIDYAVISHWA · KNOWLEDGEATLAS</div>
-        <div class="brand-title-row">
+        <a href="#universe" class="brand-link" aria-label="KnowledgeAtlas home">
           <svg class="brand-mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="12.5" fill="none" stroke="#8FC7C6" stroke-width="1.5" stroke-dasharray="2.5 2"/>
-            <circle cx="16" cy="16" r="7" fill="none" stroke="#F2EFE8" stroke-width="1.3" opacity="0.7"/>
-            <circle cx="16" cy="16" r="3" fill="#1A6B6D" stroke="#F2EFE8" stroke-width="1.1"/>
-            <circle cx="27.5" cy="11.5" r="2.2" fill="#C0553A"/>
-            <circle cx="9.5" cy="5.5" r="1.8" fill="#B58129"/>
+            <circle cx="16" cy="16" r="13" fill="none" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="3 2.2" opacity="0.9"/>
+            <circle cx="16" cy="16" r="8" fill="none" stroke="#A78BFA" stroke-width="1.3" opacity="0.8"/>
+            <circle cx="16" cy="16" r="3.2" fill="#38BDF8"/>
+            <circle cx="27.5" cy="11" r="2.2" fill="#FB7185"/>
+            <circle cx="8.5" cy="5.5" r="1.9" fill="#F59E0B"/>
           </svg>
-          <h1 id="app-title">KnowledgeAtlas</h1>
-        </div>
-        <p class="brand-sub" id="app-subtitle">Unbroken Pre-School to Frontier Syllabus Universe · India vs Global Benchmarks</p>
+          <span class="brand-text">
+            <h1 id="app-title">KnowledgeAtlas</h1>
+            <span class="brand-kicker" id="brand-kicker">VidyaVishwa</span>
+          </span>
+        </a>
+        <span class="sr-only" id="app-subtitle">Unbroken Pre-School to Frontier Syllabus Universe · India vs Global Benchmarks</span>
       </div>
+
+      <!-- Inline Desktop Pill Tabs (becomes slim fixed bottom bar on mobile <=768px) -->
+      <nav class="tab-nav" aria-label="Primary atlas sections">
+        <div class="tab-nav-inner">
+          <button type="button" class="tab-btn active" data-tab="universe" role="tab" aria-selected="true" aria-controls="panel-universe">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <circle cx="5" cy="6" r="2"/>
+              <circle cx="19" cy="6" r="2"/>
+              <circle cx="6" cy="18" r="2"/>
+              <circle cx="18" cy="18" r="2"/>
+              <path d="M6.8 7.3 9.7 9.9M17.2 7.3 14.3 9.9M7.6 16.5l2.3-2.3M16.4 16.5l-2.3-2.3"/>
+            </svg>
+            <span class="tab-label" data-i18n="tab_universe">Universe</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="compare" role="tab" aria-selected="false" aria-controls="panel-compare">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+              <circle cx="9" cy="7" r="2" fill="currentColor"/>
+              <circle cx="16" cy="12" r="2" fill="currentColor"/>
+              <circle cx="12" cy="17" r="2" fill="currentColor"/>
+            </svg>
+            <span class="tab-label" data-i18n="tab_compare">Compare</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="harness" role="tab" aria-selected="false" aria-controls="panel-harness">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span class="tab-label" data-i18n="tab_harness">Alien Harness</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="audit" role="tab" aria-selected="false" aria-controls="panel-audit">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 9v4M12 17h.01"/>
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            </svg>
+            <span class="tab-label" data-i18n="tab_audit">Fault Lines</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="sources" role="tab" aria-selected="false" aria-controls="panel-sources">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span class="tab-label" data-i18n="tab_sources">Sources</span>
+          </button>
+        </div>
+      </nav>
 
       <div class="masthead-controls" aria-label="Language and display controls">
         <div class="lang-control">
@@ -57,75 +106,28 @@
         </button>
 
         <button type="button" id="translate-help-btn" class="masthead-btn masthead-icon-btn" title="Translation &amp; Browser Helper" aria-label="Translation &amp; Browser Helper">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
             <path d="M2 12h20"/>
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
           </svg>
         </button>
 
-        <button type="button" id="theme-toggle" class="masthead-btn masthead-icon-btn" aria-label="Switch theme" title="Toggle Celestial Night / Mineral Editorial theme">
-          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="theme-toggle" class="masthead-btn masthead-icon-btn" aria-label="Switch theme" title="Toggle Cosmos / Daylight Atlas theme">
+          <svg id="theme-icon-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
-          <svg id="theme-icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
           </svg>
         </button>
       </div>
     </div>
-
-    <!-- Primary Tab Navigation (desktop bar; becomes slim bottom bar on mobile <=768px) -->
-    <nav class="tab-nav" aria-label="Primary atlas sections">
-      <div class="tab-nav-inner">
-        <button type="button" class="tab-btn active" data-tab="universe" role="tab" aria-selected="true" aria-controls="panel-universe">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"/>
-            <circle cx="5" cy="6" r="2"/>
-            <circle cx="19" cy="6" r="2"/>
-            <circle cx="6" cy="18" r="2"/>
-            <circle cx="18" cy="18" r="2"/>
-            <path d="M6.8 7.3 9.7 9.9M17.2 7.3 14.3 9.9M7.6 16.5l2.3-2.3M16.4 16.5l-2.3-2.3"/>
-          </svg>
-          <span class="tab-label" data-i18n="tab_universe">Universe</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="compare" role="tab" aria-selected="false" aria-controls="panel-compare">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16"/>
-            <circle cx="9" cy="7" r="2" fill="currentColor"/>
-            <circle cx="16" cy="12" r="2" fill="currentColor"/>
-            <circle cx="12" cy="17" r="2" fill="currentColor"/>
-          </svg>
-          <span class="tab-label" data-i18n="tab_compare">Compare</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="harness" role="tab" aria-selected="false" aria-controls="panel-harness">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 11l3 3L22 4"/>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-          </svg>
-          <span class="tab-label" data-i18n="tab_harness">Alien Harness</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="audit" role="tab" aria-selected="false" aria-controls="panel-audit">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 9v4M12 17h.01"/>
-            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          </svg>
-          <span class="tab-label" data-i18n="tab_audit">Fault Lines</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="sources" role="tab" aria-selected="false" aria-controls="panel-sources">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-          </svg>
-          <span class="tab-label" data-i18n="tab_sources">Sources</span>
-        </button>
-      </div>
-    </nav>
   </header>
 
   <!-- Main Workspace -->
-  <main id="main-content" class="app-main">
+  <main id="main-content" class="app-main is-universe">
     <div id="app-loading" class="loading-state" role="status" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
       <p id="loading-text">Loading KnowledgeAtlas syllabus universe…</p>
@@ -140,7 +142,7 @@
     <section id="panel-sources" class="tab-panel" role="tabpanel" aria-label="Sources and Methodology" hidden></section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
         <span class="serif">KnowledgeAtlas (VidyaVishwa)</span>
@@ -168,6 +170,7 @@
       </div>
       <h2 id="drawer-title" class="drawer-title"></h2>
       <div id="drawer-native-term" class="drawer-native-term"></div>
+      <div id="drawer-quick-actions" class="drawer-quick-actions"></div>
     </div>
     <div class="drawer-body" id="drawer-body"></div>
   </aside>

@@ -1,4 +1,4 @@
-/* KnowledgeAtlas (VidyaVishwa) — Tab 2: Board vs Global Median Comparison */
+/* KnowledgeAtlas (VidyaVishwa) — Tab 2: Board vs Global Median Comparison (v2.0) */
 window.KA_TABS = window.KA_TABS || {};
 
 (function () {
@@ -31,72 +31,102 @@ window.KA_TABS = window.KA_TABS || {};
   }
 
   function injectStyles() {
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
+    let style = document.getElementById(STYLE_ID);
+    if (!style) {
+      style = document.createElement('style');
+      style.id = STYLE_ID;
+      document.head.appendChild(style);
+    }
     style.textContent = `
-      .ka-cmp-root { display: flex; flex-direction: column; gap: 1rem; max-width: 100%; box-sizing: border-box; }
+      .ka-cmp-root { display: flex; flex-direction: column; gap: 1.05rem; max-width: 100%; box-sizing: border-box; }
       .ka-cmp-root *, .ka-cmp-root *::before, .ka-cmp-root *::after { box-sizing: border-box; }
       .ka-cmp-selectors { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.75rem; align-items: end; }
       .ka-cmp-field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
-      .ka-cmp-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary, #4C5760); display: inline-flex; align-items: center; gap: 0.4rem; }
+      .ka-cmp-label { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-secondary, #C3CEE0); display: inline-flex; align-items: center; gap: 0.42rem; }
       .ka-cmp-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
-      .ka-cmp-dot-a { background: var(--teal, #1A6B6D); }
-      .ka-cmp-dot-b { background: var(--indigo, #445B7E); }
-      .ka-cmp-dot-m { width: 3px; height: 12px; border-radius: 1px; background: var(--ink-primary, #1F272D); display: inline-block; }
+      .ka-cmp-dot-a { background: var(--teal, #14B8A6); box-shadow: 0 0 8px var(--teal-soft, rgba(20,184,166,0.45)); }
+      .ka-cmp-dot-b { background: var(--indigo, #60A5FA); box-shadow: 0 0 8px var(--indigo-soft, rgba(96,165,250,0.45)); }
+      .ka-cmp-dot-m { width: 3px; height: 13px; border-radius: 2px; background: var(--ink-primary, #F4F7FB); display: inline-block; }
+      .ka-cmp-dom-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; margin-right: 0.35rem; flex-shrink: 0; vertical-align: middle; }
       .ka-cmp-select, .ka-cmp-input {
-        width: 100%; min-width: 0; padding: 0.52rem 0.7rem;
-        border: 1px solid var(--border-strong, #B8B2A4); border-radius: 8px;
-        background: var(--bg-surface-alt, #EBE7DE); color: var(--ink-primary, #1F272D);
-        font: inherit; font-size: 0.9rem;
+        width: 100%; min-width: 0; padding: 0.54rem 0.72rem;
+        border: 1px solid var(--border-strong, #3E4D60); border-radius: 9px;
+        background: var(--bg-surface-alt, #162036); color: var(--ink-primary, #F4F7FB);
+        font: inherit; font-size: 0.89rem; transition: border-color 140ms ease, box-shadow 140ms ease;
       }
-      .ka-cmp-swap { align-self: end; min-height: 38px; padding: 0 0.75rem; white-space: nowrap; }
-      .ka-cmp-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; align-items: center; }
-      .ka-cmp-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
-      .ka-cmp-board-kpi { border-top: 3px solid var(--teal, #1A6B6D); padding: 0.85rem; border-radius: 10px; background: var(--bg-surface, #F2EFE8); border-right: 1px solid var(--border-hairline, #D3CEC2); border-bottom: 1px solid var(--border-hairline, #D3CEC2); border-left: 1px solid var(--border-hairline, #D3CEC2); }
-      .ka-cmp-board-kpi.is-b { border-top-color: var(--indigo, #445B7E); }
-      .ka-cmp-board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4rem; margin-bottom: 0.6rem; }
-      .ka-cmp-board-name { font-family: var(--font-serif, 'Newsreader', Georgia, serif); font-size: 1.05rem; font-weight: 700; color: var(--ink-primary, #1F272D); }
-      .ka-cmp-mini-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
-      .ka-cmp-mini { background: var(--bg-surface-alt, #EBE7DE); border: 1px solid var(--border-hairline, #D3CEC2); border-radius: 7px; padding: 0.45rem 0.5rem; min-width: 0; }
-      .ka-cmp-mini-val { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.98rem; font-weight: 700; color: var(--ink-primary, #1F272D); line-height: 1.2; }
-      .ka-cmp-mini-lbl { font-size: 0.68rem; color: var(--ink-secondary, #4C5760); margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .ka-cmp-chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
-      .ka-cmp-legend { display: flex; flex-wrap: wrap; gap: 0.8rem; font-size: 0.8rem; color: var(--ink-secondary, #4C5760); align-items: center; }
+      .ka-cmp-select:focus, .ka-cmp-input:focus { outline: none; border-color: var(--teal, #14B8A6); box-shadow: 0 0 0 2px var(--teal-soft, rgba(20,184,166,0.22)); }
+      .ka-cmp-swap { align-self: end; min-height: 39px; padding: 0 0.82rem; white-space: nowrap; }
+      .ka-cmp-presets { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-top: 0.72rem; align-items: center; }
+      .ka-cmp-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+      .ka-cmp-board-kpi {
+        position: relative; overflow: hidden;
+        padding: 0.95rem; border-radius: 14px;
+        background: var(--bg-surface, rgba(15, 23, 42, 0.72));
+        border: 1px solid var(--border-hairline, rgba(148,163,184,0.22));
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        box-shadow: var(--shadow-card, 0 8px 24px rgba(0,0,0,0.2));
+      }
+      .ka-cmp-board-kpi::before {
+        content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+        background: linear-gradient(90deg, var(--teal, #14B8A6), var(--sage, #34D399));
+      }
+      .ka-cmp-board-kpi.is-b::before {
+        background: linear-gradient(90deg, var(--indigo, #60A5FA), var(--violet, #A78BFA));
+      }
+      .ka-cmp-board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4rem; margin-bottom: 0.68rem; }
+      .ka-cmp-board-name { font-family: var(--font-serif, 'Newsreader', Georgia, serif); font-size: 1.08rem; font-weight: 700; color: var(--ink-primary, #F4F7FB); display: inline-flex; align-items: center; gap: 0.45rem; }
+      .ka-cmp-mini-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.48rem; }
+      .ka-cmp-mini {
+        background: var(--bg-surface-alt, rgba(30,41,59,0.55));
+        border: 1px solid var(--border-hairline, rgba(148,163,184,0.18));
+        border-radius: 9px; padding: 0.5rem 0.55rem; min-width: 0;
+        border-left: 2.5px solid var(--border-strong, #3E4D60);
+        transition: transform 120ms ease, border-color 120ms ease;
+      }
+      .ka-cmp-mini:hover { transform: translateY(-1px); border-color: var(--teal, #14B8A6); }
+      .ka-cmp-mini.is-ahead { border-left-color: var(--teal, #14B8A6); }
+      .ka-cmp-mini.is-at { border-left-color: var(--sage, #34D399); }
+      .ka-cmp-mini.is-behind { border-left-color: var(--terracotta, #FB7185); }
+      .ka-cmp-mini.is-issue { border-left-color: var(--ochre, #F59E0B); }
+      .ka-cmp-mini-val { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.98rem; font-weight: 700; color: var(--ink-primary, #F4F7FB); line-height: 1.22; }
+      .ka-cmp-mini-lbl { font-size: 0.68rem; color: var(--ink-secondary, #C3CEE0); margin-top: 0.16rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ka-cmp-chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.65rem; }
+      .ka-cmp-legend { display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.8rem; color: var(--ink-secondary, #C3CEE0); align-items: center; }
       .ka-cmp-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
-      .ka-cmp-svg-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .ka-cmp-svg-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; }
       .ka-cmp-svg-wrap svg { display: block; width: 100%; height: auto; }
-      .ka-cmp-chart-note { font-size: 0.78rem; color: var(--ink-muted, #6C767E); margin-top: 0.45rem; }
+      .ka-cmp-chart-note { font-size: 0.78rem; color: var(--ink-muted, #94A3B8); margin-top: 0.5rem; }
       .ka-cmp-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.75rem; }
       .ka-cmp-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 720px; }
       .ka-cmp-table th {
-        text-align: left; padding: 0.55rem 0.6rem; border-bottom: 2px solid var(--border-strong, #B8B2A4);
-        font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary, #4C5760);
-        cursor: pointer; user-select: none; white-space: nowrap; background: var(--bg-surface-alt, #EBE7DE);
+        text-align: left; padding: 0.6rem 0.65rem; border-bottom: 2px solid var(--border-strong, #3E4D60);
+        font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary, #C3CEE0);
+        cursor: pointer; user-select: none; white-space: nowrap; background: var(--bg-surface-alt, #162036);
       }
-      .ka-cmp-table th:hover { color: var(--ink-primary, #1F272D); }
-      .ka-cmp-table td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border-hairline, #D3CEC2); vertical-align: top; color: var(--ink-primary, #1F272D); }
+      .ka-cmp-table th:hover { color: var(--ink-primary, #F4F7FB); }
+      .ka-cmp-table td { padding: 0.58rem 0.65rem; border-bottom: 1px solid var(--border-hairline, rgba(148,163,184,0.16)); vertical-align: top; color: var(--ink-primary, #F4F7FB); }
       .ka-cmp-table tbody tr { cursor: pointer; transition: background 120ms ease; }
-      .ka-cmp-table tbody tr:hover { background: var(--bg-surface-alt, #EBE7DE); }
-      .ka-cmp-node-title { font-weight: 600; color: var(--ink-primary, #1F272D); line-height: 1.25; }
-      .ka-cmp-node-sub { font-size: 0.75rem; color: var(--ink-muted, #6C767E); margin-top: 0.15rem; }
+      .ka-cmp-table tbody tr:hover { background: var(--bg-surface-alt, rgba(30,41,59,0.55)); }
+      .ka-cmp-node-title { font-weight: 600; color: var(--ink-primary, #F4F7FB); line-height: 1.25; }
+      .ka-cmp-node-sub { font-size: 0.75rem; color: var(--ink-muted, #94A3B8); margin-top: 0.16rem; }
       .ka-cmp-mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.8rem; }
-      .ka-cmp-pips { display: inline-flex; gap: 3px; align-items: center; margin-top: 0.2rem; }
-      .ka-cmp-pip { width: 7px; height: 7px; border-radius: 2px; border: 1px solid var(--border-strong, #B8B2A4); background: transparent; }
-      .ka-cmp-pip.is-on { background: var(--teal, #1A6B6D); border-color: var(--teal, #1A6B6D); }
-      .ka-cmp-pip.is-on-b { background: var(--indigo, #445B7E); border-color: var(--indigo, #445B7E); }
+      .ka-cmp-pips { display: inline-flex; gap: 3px; align-items: center; margin-top: 0.24rem; }
+      .ka-cmp-pip { width: 8px; height: 6px; border-radius: 2px; border: 1px solid var(--border-strong, #475569); background: transparent; }
+      .ka-cmp-pip.is-on { background: var(--teal, #14B8A6); border-color: var(--teal, #14B8A6); }
+      .ka-cmp-pip.is-on-b { background: var(--indigo, #60A5FA); border-color: var(--indigo, #60A5FA); }
       .ka-cmp-tooltip {
-        position: fixed; z-index: 1200; pointer-events: none; max-width: 310px;
-        background: var(--tooltip-bg, rgba(34, 42, 48, 0.96)); color: var(--tooltip-ink, #F2EFE8);
-        border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
-        padding: 0.65rem 0.75rem; font-size: 0.78rem; line-height: 1.38;
-        box-shadow: 0 12px 28px rgba(0,0,0,0.32); display: none;
+        position: fixed; z-index: 1200; pointer-events: none; max-width: 315px;
+        background: var(--tooltip-bg, rgba(10, 16, 32, 0.96)); color: var(--tooltip-ink, #F4F7FB);
+        border: 1px solid rgba(148,163,184,0.28); border-radius: 12px;
+        padding: 0.7rem 0.82rem; font-size: 0.78rem; line-height: 1.4;
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 14px 32px rgba(0,0,0,0.45); display: none;
       }
-      .ka-cmp-tooltip strong { color: #FFFFFF; }
-      .ka-cmp-tt-row { margin-top: 0.28rem; padding-top: 0.25rem; border-top: 1px solid rgba(255,255,255,0.1); }
-      .ka-cmp-empty { text-align: center; padding: 1.6rem 1rem; color: var(--ink-secondary, #4C5760); font-size: 0.9rem; }
-      .ka-cmp-pos { color: var(--teal, #1A6B6D); font-weight: 700; }
-      .ka-cmp-neg { color: var(--terracotta, #C0553A); font-weight: 700; }
+      .ka-cmp-tooltip strong { color: var(--tooltip-ink, #FFFFFF); }
+      .ka-cmp-tt-row { margin-top: 0.28rem; padding-top: 0.26rem; border-top: 1px solid rgba(148,163,184,0.18); }
+      .ka-cmp-empty { text-align: center; padding: 1.6rem 1rem; color: var(--ink-secondary, #C3CEE0); font-size: 0.9rem; }
+      .ka-cmp-pos { color: var(--teal, #14B8A6); font-weight: 700; }
+      .ka-cmp-neg { color: var(--terracotta, #FB7185); font-weight: 700; }
       @media (max-width: 900px) {
         .ka-cmp-kpi-grid { grid-template-columns: 1fr; }
         .ka-cmp-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -108,7 +138,25 @@ window.KA_TABS = window.KA_TABS || {};
         .ka-cmp-filters { grid-template-columns: 1fr; }
       }
     `;
-    document.head.appendChild(style);
+  }
+
+  function cssVar(name, fallback) {
+    try {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function domColor(ctx, domainId) {
+    if (ctx && typeof ctx.domainColor === 'function') return ctx.domainColor(domainId);
+    const d = ctx && ctx.domainMap && ctx.domainMap[domainId];
+    return (d && d.color) || cssVar('--teal', '#14B8A6');
+  }
+
+  function isNight() {
+    return document.documentElement.getAttribute('data-theme') === 'night';
   }
 
   function getCurricula(ctx) {
@@ -125,7 +173,6 @@ window.KA_TABS = window.KA_TABS || {};
       const found = sc.find((r) => r.id === boardId || r.board_id === boardId);
       if (found) return found;
     }
-    // Fallback compute from nodes
     const nodes = (ctx.data && ctx.data.nodes) || [];
     let covered = 0, partial = 0, estimated = 0, omitted = 0, ahead = 0, at_median = 0, behind = 0, issue_count = 0;
     const dYears = [], dDepth = [];
@@ -152,15 +199,6 @@ window.KA_TABS = window.KA_TABS || {};
       avg_delta_years: dYears.length ? +(dYears.reduce((a, b) => a + b, 0) / dYears.length).toFixed(2) : null,
       avg_depth_delta: dDepth.length ? +(dDepth.reduce((a, b) => a + b, 0) / dDepth.length).toFixed(2) : null,
     };
-  }
-
-  function cssVar(name, fallback) {
-    try {
-      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-      return v || fallback;
-    } catch (_) {
-      return fallback;
-    }
   }
 
   function fmtDelta(val, suffix) {
@@ -259,14 +297,15 @@ window.KA_TABS = window.KA_TABS || {};
       return;
     }
 
+    const night = isNight();
     const isNarrow = window.innerWidth < 680;
-    const teal = cssVar('--teal', '#1A6B6D');
-    const indigo = cssVar('--indigo', '#445B7E');
-    const ink = cssVar('--ink-primary', '#1F272D');
-    const muted = cssVar('--ink-secondary', '#4C5760');
-    const hairline = cssVar('--border-hairline', '#D3CEC2');
-    const surface = cssVar('--bg-surface-alt', '#EBE7DE');
-    const card = cssVar('--bg-surface', '#F2EFE8');
+    const teal = cssVar('--teal', night ? '#14B8A6' : '#0D9488');
+    const indigo = cssVar('--indigo', night ? '#60A5FA' : '#2563EB');
+    const ink = cssVar('--ink-primary', night ? '#F4F7FB' : '#141C24');
+    const muted = cssVar('--ink-secondary', night ? '#C3CEE0' : '#4C5760');
+    const hairline = cssVar('--border-hairline', night ? 'rgba(148,163,184,0.2)' : '#D3CEC2');
+    const surface = cssVar('--bg-surface-alt', night ? 'rgba(30,41,59,0.55)' : '#EBE7DE');
+    const card = cssVar('--bg-surface', night ? '#0F172A' : '#FFFFFF');
 
     const tt = getTooltip();
     const boardAName = ctx.boardName ? ctx.boardName(STATE.boardA) : STATE.boardA;
@@ -287,7 +326,7 @@ window.KA_TABS = window.KA_TABS || {};
           isDomain: true,
           label: ctx.domainLabel ? ctx.domainLabel(dom.id) : dom.label,
           sub: `${subset.length} topics`,
-          color: dom.color || teal,
+          color: domColor(ctx, dom.id),
           aAge: avg(aAges),
           bAge: avg(bAges),
           mAge: avg(mAges),
@@ -305,9 +344,7 @@ window.KA_TABS = window.KA_TABS || {};
           if (ax !== ay) return ax - ay;
           return String(x.node.domain).localeCompare(String(y.node.domain));
         });
-      if (chartData.length > 60) {
-        chartData = chartData.slice(0, 60);
-      }
+      if (chartData.length > 60) chartData = chartData.slice(0, 60);
     }
 
     if (!chartData.length) {
@@ -315,9 +352,9 @@ window.KA_TABS = window.KA_TABS || {};
       return;
     }
 
-    const rowH = STATE.chartMode === 'domains' ? 42 : 24;
-    const margin = { top: 44, right: 26, bottom: 34, left: isNarrow ? 132 : 228 };
-    const width = isNarrow ? 540 : 940;
+    const rowH = STATE.chartMode === 'domains' ? 44 : 25;
+    const margin = { top: 46, right: 32, bottom: 38, left: isNarrow ? 138 : 238 };
+    const width = isNarrow ? 540 : 960;
     const plotW = width - margin.left - margin.right;
     const height = margin.top + margin.bottom + chartData.length * rowH;
 
@@ -327,11 +364,28 @@ window.KA_TABS = window.KA_TABS || {};
       .attr('role', 'img')
       .attr('aria-label', `Age dumbbell chart comparing ${boardAName}, ${boardBName}, and Global Median`);
 
+    const defs = svg.append('defs');
+    const gradAB = defs.append('linearGradient').attr('id', 'ka-cmp-span-ab').attr('x1', '0%').attr('x2', '100%');
+    gradAB.append('stop').attr('offset', '0%').attr('stop-color', teal);
+    gradAB.append('stop').attr('offset', '100%').attr('stop-color', indigo);
+
+    const gradBA = defs.append('linearGradient').attr('id', 'ka-cmp-span-ba').attr('x1', '0%').attr('x2', '100%');
+    gradBA.append('stop').attr('offset', '0%').attr('stop-color', indigo);
+    gradBA.append('stop').attr('offset', '100%').attr('stop-color', teal);
+
+    if (night) {
+      const glow = defs.append('filter').attr('id', 'ka-cmp-glow').attr('x', '-40%').attr('y', '-40%').attr('width', '180%').attr('height', '180%');
+      glow.append('feGaussianBlur').attr('stdDeviation', '2.1').attr('result', 'blur');
+      const merge = glow.append('feMerge');
+      merge.append('feMergeNode').attr('in', 'blur');
+      merge.append('feMergeNode').attr('in', 'SourceGraphic');
+    }
+
     const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
     const x = d3.scaleLinear().domain([3, 27.5]).range([0, plotW]);
     const y = (i) => i * rowH + rowH / 2;
 
-    // Subtle stage bands behind the chart
+    // Subtle stage bands
     const stages = (ctx.data && ctx.data.stages) || [];
     stages.forEach((st, idx) => {
       const x0 = Math.max(3, Number(st.age_min) || 3);
@@ -339,22 +393,22 @@ window.KA_TABS = window.KA_TABS || {};
       if (x1 <= x0) return;
       g.append('rect')
         .attr('x', x(x0))
-        .attr('y', -18)
+        .attr('y', -20)
         .attr('width', Math.max(1, x(x1) - x(x0)))
-        .attr('height', chartData.length * rowH + 18)
-        .attr('fill', idx % 2 === 0 ? surface : card)
-        .attr('opacity', 0.55);
+        .attr('height', chartData.length * rowH + 20)
+        .attr('fill', idx % 2 === 0 ? (night ? 'rgba(56,189,248,0.04)' : 'rgba(13,148,136,0.04)') : (night ? 'rgba(167,139,250,0.03)' : 'rgba(37,99,235,0.025)'));
       g.append('text')
         .attr('x', (x(x0) + x(x1)) / 2)
-        .attr('y', -24)
+        .attr('y', -26)
         .attr('text-anchor', 'middle')
         .attr('font-size', 9.5)
+        .attr('font-weight', 700)
         .attr('font-family', 'JetBrains Mono, monospace')
         .attr('fill', muted)
         .text(st.id);
     });
 
-    // Gridlines and X axes (top + bottom)
+    // Gridlines and X axis
     const ticks = [3, 6, 9, 12, 14, 16, 18, 20, 22, 24, 27];
     g.append('g')
       .selectAll('line')
@@ -366,7 +420,7 @@ window.KA_TABS = window.KA_TABS || {};
       .attr('y2', chartData.length * rowH)
       .attr('stroke', hairline)
       .attr('stroke-dasharray', '2,3')
-      .attr('opacity', 0.8);
+      .attr('opacity', 0.85);
 
     const xAxisBottom = d3.axisBottom(x).tickValues(ticks).tickFormat((d) => d >= 27 ? '27+' : `${d}`);
     g.append('g')
@@ -377,45 +431,48 @@ window.KA_TABS = window.KA_TABS || {};
 
     g.append('text')
       .attr('x', plotW / 2)
-      .attr('y', chartData.length * rowH + 28)
+      .attr('y', chartData.length * rowH + 31)
       .attr('text-anchor', 'middle')
       .attr('font-size', 10.5)
       .attr('fill', muted)
       .text('Typical Learner Age (years) — Earlier is left (Ahead), Later is right (Behind)');
 
-    // Row guides and dumbbells
+    // Rows
     const rowG = g.selectAll('.ka-cmp-row')
       .data(chartData)
       .join('g')
       .attr('class', 'ka-cmp-row')
-      .style('cursor', (d) => d.isDomain ? 'default' : 'pointer');
+      .style('cursor', 'pointer');
 
     rowG.append('rect')
       .attr('x', -margin.left + 4)
       .attr('y', (_, i) => i * rowH)
       .attr('width', width - 8)
       .attr('height', rowH)
+      .attr('rx', 5)
       .attr('fill', 'transparent')
       .on('mouseenter', function (ev, d) {
-        d3.select(this).attr('fill', surface).attr('opacity', 0.72);
+        d3.select(this).attr('fill', surface).attr('opacity', night ? 0.52 : 0.72);
         if (d.isDomain) {
           tt.innerHTML = `
-            <div><strong>${esc(d.label)}</strong> (${esc(d.sub)})</div>
+            <div><span style="color:${esc(d.color)}">●</span> <strong>${esc(d.label)}</strong> (${esc(d.sub)})</div>
             <div class="ka-cmp-tt-row">Global Median avg age: <strong>${d.mAge != null ? d.mAge.toFixed(1) + ' yr' : '—'}</strong></div>
-            <div>Board A (${esc(STATE.boardA)}): <strong>${d.aAge != null ? d.aAge.toFixed(1) + ' yr' : '—'}</strong> (${d.aCount} mapped)</div>
-            <div>Board B (${esc(STATE.boardB)}): <strong>${d.bAge != null ? d.bAge.toFixed(1) + ' yr' : '—'}</strong> (${d.bCount} mapped)</div>
+            <div><span style="color:${esc(teal)}">●</span> ${esc(STATE.boardA)}: <strong>${d.aAge != null ? d.aAge.toFixed(1) + ' yr' : '—'}</strong> (${d.aCount} mapped)</div>
+            <div><span style="color:${esc(indigo)}">●</span> ${esc(STATE.boardB)}: <strong>${d.bAge != null ? d.bAge.toFixed(1) + ' yr' : '—'}</strong> (${d.bCount} mapped)</div>
+            <div style="opacity:.72;margin-top:.2rem;font-size:.7rem;">Click to drill into topics in this domain</div>
           `;
         } else {
           const title = ctx.term ? ctx.term(d.node) : d.node.title;
+          const dc = domColor(ctx, d.node.domain);
           const aNote = d.aBoard && d.aBoard.note ? `<div style="opacity:.82;font-size:.72rem;">${esc(d.aBoard.note)}</div>` : '';
           const bNote = d.bBoard && d.bBoard.note ? `<div style="opacity:.82;font-size:.72rem;">${esc(d.bBoard.note)}</div>` : '';
           tt.innerHTML = `
-            <div><strong>${esc(title)}</strong></div>
-            <div style="opacity:.8">${esc(ctx.stageLabel ? ctx.stageLabel(d.node.stage) : d.node.stage)} · ${esc(ctx.domainLabel ? ctx.domainLabel(d.node.domain) : d.node.domain)}</div>
+            <div><span style="color:${esc(dc)}">●</span> <strong>${esc(title)}</strong></div>
+            <div style="opacity:.82">${esc(ctx.stageLabel ? ctx.stageLabel(d.node.stage) : d.node.stage)} · ${esc(ctx.domainLabel ? ctx.domainLabel(d.node.domain) : d.node.domain)}</div>
             <div class="ka-cmp-tt-row">Global Median: <strong>${d.mAge != null ? d.mAge.toFixed(1) + ' yr' : '—'}</strong> · Depth ${d.mDepth != null ? d.mDepth.toFixed(1) : '—'}</div>
-            <div class="ka-cmp-tt-row"><span style="color:#6ED0D2">●</span> ${esc(STATE.boardA)}: <strong>${d.aAge != null ? d.aAge + ' yr' : (d.aStatus === 'omitted' ? 'Omitted' : '—')}</strong> ${d.aBoard && d.aBoard.grade ? '(' + esc(d.aBoard.grade) + ')' : ''} · Δ ${esc(fmtDelta(d.aDelta, 'y'))}${aNote}</div>
-            <div class="ka-cmp-tt-row"><span style="color:#9EB8E0">●</span> ${esc(STATE.boardB)}: <strong>${d.bAge != null ? d.bAge + ' yr' : (d.bStatus === 'omitted' ? 'Omitted' : '—')}</strong> ${d.bBoard && d.bBoard.grade ? '(' + esc(d.bBoard.grade) + ')' : ''} · Δ ${esc(fmtDelta(d.bDelta, 'y'))}${bNote}</div>
-            <div style="opacity:.72;margin-top:.25rem;font-size:.7rem;">Click to inspect node & 5Q gate</div>
+            <div class="ka-cmp-tt-row"><span style="color:${esc(teal)}">●</span> ${esc(STATE.boardA)}: <strong>${d.aAge != null ? d.aAge + ' yr' : (d.aStatus === 'omitted' ? 'Omitted' : '—')}</strong> ${d.aBoard && d.aBoard.grade ? '(' + esc(d.aBoard.grade) + ')' : ''} · Δ ${esc(fmtDelta(d.aDelta, 'y'))}${aNote}</div>
+            <div class="ka-cmp-tt-row"><span style="color:${esc(indigo)}">●</span> ${esc(STATE.boardB)}: <strong>${d.bAge != null ? d.bAge + ' yr' : (d.bStatus === 'omitted' ? 'Omitted' : '—')}</strong> ${d.bBoard && d.bBoard.grade ? '(' + esc(d.bBoard.grade) + ')' : ''} · Δ ${esc(fmtDelta(d.bDelta, 'y'))}${bNote}</div>
+            <div style="opacity:.72;margin-top:.25rem;font-size:.7rem;">Click to inspect node &amp; 5Q gate</div>
           `;
         }
         tt.style.display = 'block';
@@ -431,95 +488,108 @@ window.KA_TABS = window.KA_TABS || {};
           tt.style.display = 'none';
           ctx.openNode(d.node.id);
         } else if (d.isDomain) {
+          tt.style.display = 'none';
           STATE.domain = d.id;
           STATE.chartMode = 'nodes';
           renderView(STATE.lastContainer, ctx);
         }
       });
 
+    // Domain jewel indicator dot left of label
+    rowG.append('circle')
+      .attr('cx', -margin.left + 12)
+      .attr('cy', (_, i) => y(i))
+      .attr('r', STATE.chartMode === 'domains' ? 5 : 3.2)
+      .attr('fill', (d) => d.isDomain ? d.color : domColor(ctx, d.node.domain))
+      .style('pointer-events', 'none');
+
     // Row label
     rowG.append('text')
       .attr('x', -10)
       .attr('y', (_, i) => y(i) + 3.5)
       .attr('text-anchor', 'end')
-      .attr('font-size', isNarrow ? 9.5 : 10.5)
+      .attr('font-size', isNarrow ? 9.5 : 10.6)
+      .attr('font-weight', STATE.chartMode === 'domains' ? 600 : 400)
       .attr('fill', ink)
       .style('pointer-events', 'none')
       .text((d) => {
         const raw = d.isDomain ? d.label : d.node.title;
-        const maxLen = isNarrow ? 19 : 31;
+        const maxLen = isNarrow ? 17 : 29;
         return raw.length > maxLen ? raw.slice(0, maxLen - 1) + '…' : raw;
       });
 
-    // Connecting span line
+    // Subtle full-span track (median + A + B)
     rowG.append('line')
-      .filter((d) => {
-        const vals = [d.aAge, d.bAge, d.mAge].filter((v) => typeof v === 'number');
-        return vals.length >= 2;
-      })
+      .filter((d) => [d.aAge, d.bAge, d.mAge].filter((v) => typeof v === 'number').length >= 2)
       .attr('x1', (d) => x(Math.min(...[d.aAge, d.bAge, d.mAge].filter((v) => typeof v === 'number'))))
       .attr('x2', (d) => x(Math.max(...[d.aAge, d.bAge, d.mAge].filter((v) => typeof v === 'number'))))
       .attr('y1', (_, i) => y(i))
       .attr('y2', (_, i) => y(i))
       .attr('stroke', muted)
-      .attr('stroke-width', STATE.chartMode === 'domains' ? 3.5 : 2)
-      .attr('opacity', 0.5)
+      .attr('stroke-width', STATE.chartMode === 'domains' ? 4 : 2.2)
+      .attr('stroke-linecap', 'round')
+      .attr('opacity', 0.34)
       .style('pointer-events', 'none');
 
-    // Span between A and B highlighted
+    // Gradient span between Board A and Board B
     rowG.append('line')
-      .filter((d) => typeof d.aAge === 'number' && typeof d.bAge === 'number')
-      .attr('x1', (d) => x(d.aAge))
-      .attr('x2', (d) => x(d.bAge))
+      .filter((d) => typeof d.aAge === 'number' && typeof d.bAge === 'number' && Math.abs(d.aAge - d.bAge) > 0.05)
+      .attr('x1', (d) => x(Math.min(d.aAge, d.bAge)))
+      .attr('x2', (d) => x(Math.max(d.aAge, d.bAge)))
       .attr('y1', (_, i) => y(i))
       .attr('y2', (_, i) => y(i))
-      .attr('stroke', (d) => d.aAge < d.bAge ? teal : indigo)
-      .attr('stroke-width', STATE.chartMode === 'domains' ? 4.5 : 2.6)
+      .attr('stroke', (d) => d.aAge <= d.bAge ? 'url(#ka-cmp-span-ab)' : 'url(#ka-cmp-span-ba)')
+      .attr('stroke-width', STATE.chartMode === 'domains' ? 5.5 : 3.2)
+      .attr('stroke-linecap', 'round')
+      .attr('opacity', 0.95)
+      .style('pointer-events', 'none');
+
+    // Global Median translucent vertical tick + tiny diamond cap
+    const medG = rowG.filter((d) => typeof d.mAge === 'number');
+    medG.append('line')
+      .attr('x1', (d) => x(d.mAge))
+      .attr('x2', (d) => x(d.mAge))
+      .attr('y1', (_, i) => y(i) - (STATE.chartMode === 'domains' ? 12 : 8.5))
+      .attr('y2', (_, i) => y(i) + (STATE.chartMode === 'domains' ? 12 : 8.5))
+      .attr('stroke', ink)
+      .attr('stroke-width', 2.2)
+      .attr('stroke-linecap', 'round')
       .attr('opacity', 0.85)
       .style('pointer-events', 'none');
 
-    // Global Median vertical tick
-    rowG.append('line')
-      .filter((d) => typeof d.mAge === 'number')
-      .attr('x1', (d) => x(d.mAge))
-      .attr('x2', (d) => x(d.mAge))
-      .attr('y1', (_, i) => y(i) - (STATE.chartMode === 'domains' ? 11 : 8))
-      .attr('y2', (_, i) => y(i) + (STATE.chartMode === 'domains' ? 11 : 8))
-      .attr('stroke', ink)
-      .attr('stroke-width', 2.4)
-      .style('pointer-events', 'none');
-
-    // Board A dot (teal)
+    // Board A glowing endpoint (teal)
     rowG.append('circle')
       .filter((d) => typeof d.aAge === 'number')
       .attr('cx', (d) => x(d.aAge))
       .attr('cy', (d, i) => y(i) + (d.bAge != null && Math.abs(d.aAge - d.bAge) < 0.25 ? -3 : 0))
-      .attr('r', STATE.chartMode === 'domains' ? 6.5 : 4.8)
+      .attr('r', STATE.chartMode === 'domains' ? 7 : 5)
       .attr('fill', teal)
       .attr('stroke', card)
-      .attr('stroke-width', 1.4)
+      .attr('stroke-width', 1.5)
+      .attr('filter', night ? 'url(#ka-cmp-glow)' : null)
       .style('pointer-events', 'none');
 
-    // Board B dot (indigo)
+    // Board B glowing endpoint (indigo/blue)
     rowG.append('circle')
       .filter((d) => typeof d.bAge === 'number')
       .attr('cx', (d) => x(d.bAge))
       .attr('cy', (d, i) => y(i) + (d.aAge != null && Math.abs(d.aAge - d.bAge) < 0.25 ? 3 : 0))
-      .attr('r', STATE.chartMode === 'domains' ? 6.5 : 4.8)
+      .attr('r', STATE.chartMode === 'domains' ? 7 : 5)
       .attr('fill', indigo)
       .attr('stroke', card)
-      .attr('stroke-width', 1.4)
+      .attr('stroke-width', 1.5)
+      .attr('filter', night ? 'url(#ka-cmp-glow)' : null)
       .style('pointer-events', 'none');
 
-    // Compact delta tag for domain mode
     if (STATE.chartMode === 'domains') {
       rowG.append('text')
         .filter((d) => typeof d.aAge === 'number' && typeof d.bAge === 'number')
-        .attr('x', (d) => Math.min(plotW - 4, x(Math.max(d.aAge, d.bAge, d.mAge || 0)) + 10))
+        .attr('x', (d) => Math.min(plotW - 4, x(Math.max(d.aAge, d.bAge, d.mAge || 0)) + 11))
         .attr('y', (_, i) => y(i) + 3.5)
-        .attr('font-size', 9.5)
+        .attr('font-size', 10)
+        .attr('font-weight', 700)
         .attr('font-family', 'JetBrains Mono, monospace')
-        .attr('fill', muted)
+        .attr('fill', (d) => d.aAge < d.bAge ? teal : indigo)
         .style('pointer-events', 'none')
         .text((d) => {
           const diff = d.bAge - d.aAge;
@@ -551,12 +621,9 @@ window.KA_TABS = window.KA_TABS || {};
       if (STATE.status !== 'all' && r.aStatus !== STATE.status && r.bStatus !== STATE.status) return false;
       if (q) {
         const hay = [
-          r.node.title,
-          r.node.id,
-          r.node.summary,
+          r.node.title, r.node.id, r.node.summary,
           ...Object.values(r.node.terms || {}),
-          r.aBoard && r.aBoard.note,
-          r.bBoard && r.bBoard.note,
+          r.aBoard && r.aBoard.note, r.bBoard && r.bBoard.note,
         ].filter(Boolean).join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -623,14 +690,14 @@ window.KA_TABS = window.KA_TABS || {};
           <span class="badge">${esc(id)} · ${esc((boardObj && boardObj.region) || '')}</span>
         </div>
         <div class="ka-cmp-mini-kpis">
-          <div class="ka-cmp-mini" title="${esc(coveredTitle)}"><div class="ka-cmp-mini-val">${esc(sc.covered ?? 0)}${extras.length ? ` <span style="font-size:0.7rem;font-weight:500;color:var(--ink-secondary,#4C5760);">(${esc(extras.map((x) => x.replace(' partial', 'p').replace(' est.', 'e')).join(' '))})</span>` : ''}</div><div class="ka-cmp-mini-lbl">${esc(coveredLbl)}</div></div>
+          <div class="ka-cmp-mini" title="${esc(coveredTitle)}"><div class="ka-cmp-mini-val">${esc(sc.covered ?? 0)}${extras.length ? ` <span style="font-size:0.7rem;font-weight:500;color:var(--ink-secondary,#C3CEE0);">(${esc(extras.map((x) => x.replace(' partial', 'p').replace(' est.', 'e')).join(' '))})</span>` : ''}</div><div class="ka-cmp-mini-lbl">${esc(coveredLbl)}</div></div>
           <div class="ka-cmp-mini"><div class="ka-cmp-mini-val">${esc(sc.omitted ?? 0)}</div><div class="ka-cmp-mini-lbl">Omitted</div></div>
-          <div class="ka-cmp-mini"><div class="ka-cmp-mini-val ka-cmp-pos">${esc(sc.ahead ?? 0)}</div><div class="ka-cmp-mini-lbl">Ahead</div></div>
-          <div class="ka-cmp-mini"><div class="ka-cmp-mini-val">${esc(sc.at_median ?? 0)}</div><div class="ka-cmp-mini-lbl">At Median</div></div>
-          <div class="ka-cmp-mini"><div class="ka-cmp-mini-val ka-cmp-neg">${esc(sc.behind ?? 0)}</div><div class="ka-cmp-mini-lbl">Behind</div></div>
+          <div class="ka-cmp-mini is-ahead"><div class="ka-cmp-mini-val ka-cmp-pos">${esc(sc.ahead ?? 0)}</div><div class="ka-cmp-mini-lbl">Ahead</div></div>
+          <div class="ka-cmp-mini is-at"><div class="ka-cmp-mini-val">${esc(sc.at_median ?? 0)}</div><div class="ka-cmp-mini-lbl">At Median</div></div>
+          <div class="ka-cmp-mini is-behind"><div class="ka-cmp-mini-val ka-cmp-neg">${esc(sc.behind ?? 0)}</div><div class="ka-cmp-mini-lbl">Behind</div></div>
           <div class="ka-cmp-mini"><div class="ka-cmp-mini-val">${esc(fmtDelta(sc.avg_delta_years, 'y'))}</div><div class="ka-cmp-mini-lbl">Avg Δ Years</div></div>
           <div class="ka-cmp-mini"><div class="ka-cmp-mini-val">${esc(fmtDelta(sc.avg_depth_delta, ''))}</div><div class="ka-cmp-mini-lbl">Avg Δ Depth</div></div>
-          <div class="ka-cmp-mini"><div class="ka-cmp-mini-val">${esc(sc.issue_count ?? 0)}</div><div class="ka-cmp-mini-lbl">Flagged Issues</div></div>
+          <div class="ka-cmp-mini is-issue"><div class="ka-cmp-mini-val">${esc(sc.issue_count ?? 0)}</div><div class="ka-cmp-mini-lbl">Flagged Issues</div></div>
         </div>
       </div>
     `;
@@ -640,13 +707,14 @@ window.KA_TABS = window.KA_TABS || {};
       const term = ctx.term ? ctx.term(r.node) : r.node.title;
       const aGrade = r.aBoard && r.aBoard.grade ? r.aBoard.grade : '—';
       const bGrade = r.bBoard && r.bBoard.grade ? r.bBoard.grade : '—';
+      const dc = domColor(ctx, r.node.domain);
       return `
         <tr data-node-id="${esc(r.node.id)}">
           <td>
             <div class="ka-cmp-node-title">${esc(term)}</div>
             <div class="ka-cmp-node-sub"><span class="badge">${esc(r.node.stage)}</span> ${r.node.title !== term ? esc(r.node.title) : esc(r.node.id)}</div>
           </td>
-          <td><span class="pill">${esc(ctx.domainLabel ? ctx.domainLabel(r.node.domain) : r.node.domain)}</span></td>
+          <td><span class="pill"><span class="ka-cmp-dom-dot" style="background:${esc(dc)}"></span>${esc(ctx.domainLabel ? ctx.domainLabel(r.node.domain) : r.node.domain)}</span></td>
           <td class="ka-cmp-mono">
             <div>${r.mAge != null ? r.mAge.toFixed(1) + ' yr' : '—'}</div>
             <div class="ka-cmp-node-sub">Depth ${r.mDepth != null ? r.mDepth.toFixed(1) : '—'}</div>
@@ -706,7 +774,7 @@ window.KA_TABS = window.KA_TABS || {};
           <div class="ka-cmp-chart-head">
             <div>
               <h3 style="margin:0;">Age Horizon Dumbbell Chart</h3>
-              <div class="ka-cmp-legend" style="margin-top:0.25rem;">
+              <div class="ka-cmp-legend" style="margin-top:0.28rem;">
                 <span><i class="ka-cmp-dot ka-cmp-dot-a"></i> ${esc(STATE.boardA)}</span>
                 <span><i class="ka-cmp-dot ka-cmp-dot-b"></i> ${esc(STATE.boardB)}</span>
                 <span><i class="ka-cmp-dot-m"></i> Global Median</span>
@@ -720,7 +788,7 @@ window.KA_TABS = window.KA_TABS || {};
           <div class="ka-cmp-svg-wrap" id="ka-cmp-chart-wrap"></div>
           <div class="ka-cmp-chart-note">
             ${STATE.chartMode === 'nodes'
-              ? `Showing up to 60 filtered topics with numeric age data (${rows.filter((r) => typeof r.mAge === 'number' || typeof r.aAge === 'number' || typeof r.bAge === 'number').length} matching). Hover for exact grades and notes; click any row to inspect & take its 5Q gate.`
+              ? `Showing up to 60 filtered topics with numeric age data (${rows.filter((r) => typeof r.mAge === 'number' || typeof r.aAge === 'number' || typeof r.bAge === 'number').length} matching). Hover for exact grades and notes; click any row to inspect &amp; take its 5Q gate.`
               : 'Showing mean introduction age per domain across the filtered topics. Click any domain row to zoom into its topics.'}
           </div>
         </section>
@@ -768,63 +836,32 @@ window.KA_TABS = window.KA_TABS || {};
       </div>
     `;
 
-    // Bind interactive controls
-    container.querySelector('#ka-cmp-board-a').addEventListener('change', (e) => {
-      STATE.boardA = e.target.value;
-      renderView(container, ctx);
-    });
-    container.querySelector('#ka-cmp-board-b').addEventListener('change', (e) => {
-      STATE.boardB = e.target.value;
-      renderView(container, ctx);
-    });
-    container.querySelector('#ka-cmp-swap-btn').addEventListener('click', () => {
-      const tmp = STATE.boardA;
-      STATE.boardA = STATE.boardB;
-      STATE.boardB = tmp;
-      renderView(container, ctx);
-    });
+    container.querySelector('#ka-cmp-board-a').addEventListener('change', (e) => { STATE.boardA = e.target.value; renderView(container, ctx); });
+    container.querySelector('#ka-cmp-board-b').addEventListener('change', (e) => { STATE.boardB = e.target.value; renderView(container, ctx); });
+    container.querySelector('#ka-cmp-swap-btn').addEventListener('click', () => { const tmp = STATE.boardA; STATE.boardA = STATE.boardB; STATE.boardB = tmp; renderView(container, ctx); });
     container.querySelectorAll('[data-pair]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const [a, b] = btn.getAttribute('data-pair').split(',');
-        STATE.boardA = a;
-        STATE.boardB = b;
+        STATE.boardA = a; STATE.boardB = b;
         renderView(container, ctx);
       });
     });
     container.querySelectorAll('[data-chart-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.chartMode = btn.getAttribute('data-chart-mode');
-        renderView(container, ctx);
-      });
+      btn.addEventListener('click', () => { STATE.chartMode = btn.getAttribute('data-chart-mode'); renderView(container, ctx); });
     });
-    container.querySelector('#ka-cmp-filter-domain').addEventListener('change', (e) => {
-      STATE.domain = e.target.value;
-      renderView(container, ctx);
-    });
-    container.querySelector('#ka-cmp-filter-stage').addEventListener('change', (e) => {
-      STATE.stage = e.target.value;
-      renderView(container, ctx);
-    });
-    container.querySelector('#ka-cmp-filter-status').addEventListener('change', (e) => {
-      STATE.status = e.target.value;
-      renderView(container, ctx);
-    });
+    container.querySelector('#ka-cmp-filter-domain').addEventListener('change', (e) => { STATE.domain = e.target.value; renderView(container, ctx); });
+    container.querySelector('#ka-cmp-filter-stage').addEventListener('change', (e) => { STATE.stage = e.target.value; renderView(container, ctx); });
+    container.querySelector('#ka-cmp-filter-status').addEventListener('change', (e) => { STATE.status = e.target.value; renderView(container, ctx); });
     const searchEl = container.querySelector('#ka-cmp-search');
     searchEl.addEventListener('input', (e) => {
       STATE.search = e.target.value;
       const pos = searchEl.selectionStart;
       renderView(container, ctx);
       const next = container.querySelector('#ka-cmp-search');
-      if (next) {
-        next.focus();
-        try { next.setSelectionRange(pos, pos); } catch (_) {}
-      }
+      if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
     });
     container.querySelector('#ka-cmp-reset-filters').addEventListener('click', () => {
-      STATE.domain = 'all';
-      STATE.stage = 'all';
-      STATE.status = 'all';
-      STATE.search = '';
+      STATE.domain = 'all'; STATE.stage = 'all'; STATE.status = 'all'; STATE.search = '';
       renderView(container, ctx);
     });
     container.querySelectorAll('th[data-sort]').forEach((th) => {
@@ -863,9 +900,11 @@ window.KA_TABS = window.KA_TABS || {};
       if (!STATE.bound && ctx) {
         STATE.bound = true;
         const rerender = () => {
-          if (STATE.lastContainer && STATE.lastContainer.isConnected && STATE.lastContainer.offsetParent !== null) {
-            renderView(STATE.lastContainer, STATE.lastCtx || ctx);
-          }
+          requestAnimationFrame(() => {
+            if (STATE.lastContainer && STATE.lastContainer.isConnected && STATE.lastContainer.offsetParent !== null) {
+              renderView(STATE.lastContainer, STATE.lastCtx || ctx);
+            }
+          });
         };
         if (typeof ctx.onLangChange === 'function') ctx.onLangChange(rerender);
         if (typeof ctx.onThemeChange === 'function') ctx.onThemeChange(rerender);

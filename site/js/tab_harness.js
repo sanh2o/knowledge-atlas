@@ -1,4 +1,4 @@
-/* KnowledgeAtlas (VidyaVishwa) — Tab 3: The Alien 5-Question Learning Harness */
+/* KnowledgeAtlas (VidyaVishwa) — Tab 3: The Alien 5-Question Learning Harness (v2.0) */
 window.KA_TABS = window.KA_TABS || {};
 
 (function () {
@@ -7,8 +7,21 @@ window.KA_TABS = window.KA_TABS || {};
   const STAGE_KEY = 'ka_stage_mastery_v1';
   const STYLE_ID = 'ka-tab-harness-styles';
 
+  const STAGE_ACCENTS = [
+    '#14B8A6', // S0 teal
+    '#38BDF8', // S1 sky
+    '#60A5FA', // S2 blue
+    '#818CF8', // S3 indigo
+    '#A78BFA', // S4 violet
+    '#E879F9', // S5 magenta
+    '#FB923C', // S6 orange
+    '#34D399', // S7 emerald
+    '#FB7185', // S8 rose
+    '#F59E0B', // S9 frontier gold
+  ];
+
   const STATE = {
-    quiz: null, // { kind: 'stage'|'node', id, title, subtitle, questions, answers: {}, submitted: false, confidences: {} }
+    quiz: null,
     nodeSearch: '',
     selectedPathId: '',
     customTargetId: '',
@@ -29,88 +42,118 @@ window.KA_TABS = window.KA_TABS || {};
       .replace(/'/g, '&#39;');
   }
 
+  function domColor(ctx, domainId) {
+    if (ctx && typeof ctx.domainColor === 'function') return ctx.domainColor(domainId);
+    const d = ctx && ctx.domainMap && ctx.domainMap[domainId];
+    return (d && d.color) || '#14B8A6';
+  }
+
   function injectStyles() {
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
+    let style = document.getElementById(STYLE_ID);
+    if (!style) {
+      style = document.createElement('style');
+      style.id = STYLE_ID;
+      document.head.appendChild(style);
+    }
     style.textContent = `
-      .ka-har-root { display: flex; flex-direction: column; gap: 1rem; max-width: 100%; box-sizing: border-box; }
+      .ka-har-root { display: flex; flex-direction: column; gap: 1.05rem; max-width: 100%; box-sizing: border-box; }
       .ka-har-root *, .ka-har-root *::before, .ka-har-root *::after { box-sizing: border-box; }
       .ka-har-progress-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
-      .ka-har-bar-track { width: 100%; height: 12px; border-radius: 999px; background: var(--bg-surface-alt, #EBE7DE); border: 1px solid var(--border-hairline, #D3CEC2); overflow: hidden; margin: 0.65rem 0; }
-      .ka-har-bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal, #1A6B6D), var(--sage, #4B7957)); transition: width 260ms ease; }
+      .ka-har-bar-track { width: 100%; height: 13px; border-radius: 999px; background: var(--bg-surface-alt, rgba(30,41,59,0.55)); border: 1px solid var(--border-hairline, rgba(148,163,184,0.2)); overflow: hidden; margin: 0.7rem 0; }
+      .ka-har-bar-fill {
+        height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, var(--teal, #14B8A6), var(--indigo, #60A5FA), var(--violet, #A78BFA));
+        box-shadow: 0 0 12px var(--teal-soft, rgba(20,184,166,0.35));
+        transition: width 300ms ease;
+      }
       .ka-har-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
-      .ka-har-ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.65rem; }
+      .ka-har-ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.7rem; }
       .ka-har-stage {
-        border: 1px solid var(--border-hairline, #D3CEC2); border-radius: 10px; padding: 0.72rem;
-        background: var(--bg-surface, #F2EFE8); display: flex; flex-direction: column; gap: 0.35rem;
-        position: relative; border-left: 4px solid var(--teal, #1A6B6D);
+        --st-accent: var(--teal, #14B8A6);
+        border: 1px solid var(--border-hairline, rgba(148,163,184,0.2));
+        border-radius: 12px; padding: 0.78rem;
+        background: var(--bg-surface, rgba(15,23,42,0.7));
+        display: flex; flex-direction: column; gap: 0.36rem;
+        position: relative; overflow: hidden;
+        border-top: 3px solid var(--st-accent);
+        transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
       }
-      .ka-har-stage.is-done { border-left-color: var(--sage, #4B7957); background: var(--bg-surface-alt, #EBE7DE); }
-      .ka-har-stage.is-frontier { border-left-color: var(--ochre, #B58129); }
+      .ka-har-stage:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.2); border-color: var(--st-accent); }
+      .ka-har-stage.is-done { background: var(--bg-surface-alt, rgba(30,41,59,0.6)); box-shadow: 0 0 0 1px var(--sage, #34D399) inset; }
+      .ka-har-stage.is-frontier { box-shadow: 0 0 18px rgba(245,158,11,0.12); }
       .ka-har-stage-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; }
-      .ka-har-stage-id { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-weight: 700; font-size: 0.85rem; color: var(--teal, #1A6B6D); }
-      .ka-har-stage-title { font-family: var(--font-serif, 'Newsreader', Georgia, serif); font-weight: 700; font-size: 0.94rem; color: var(--ink-primary, #1F272D); line-height: 1.2; }
-      .ka-har-stage-meta { font-size: 0.73rem; color: var(--ink-secondary, #4C5760); line-height: 1.3; }
-      .ka-har-mini-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-surface-alt, #EBE7DE); overflow: hidden; margin-top: 0.15rem; }
-      .ka-har-mini-fill { height: 100%; background: var(--sage, #4B7957); }
-      .ka-har-picker-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.55rem; align-items: center; margin-bottom: 0.8rem; }
+      .ka-har-stage-id { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-weight: 700; font-size: 0.86rem; color: var(--st-accent); }
+      .ka-har-stage-title { font-family: var(--font-serif, 'Newsreader', Georgia, serif); font-weight: 700; font-size: 0.96rem; color: var(--ink-primary, #F4F7FB); line-height: 1.22; }
+      .ka-har-stage-meta { font-size: 0.73rem; color: var(--ink-secondary, #C3CEE0); line-height: 1.32; }
+      .ka-har-mini-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-surface-alt, rgba(30,41,59,0.55)); overflow: hidden; margin-top: 0.16rem; }
+      .ka-har-mini-fill { height: 100%; background: var(--st-accent); border-radius: 999px; transition: width 260ms ease; }
+      .ka-har-picker-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.55rem; align-items: center; margin-bottom: 0.85rem; }
       .ka-har-select, .ka-har-input {
-        width: 100%; min-width: 0; padding: 0.52rem 0.7rem;
-        border: 1px solid var(--border-strong, #B8B2A4); border-radius: 8px;
-        background: var(--bg-surface-alt, #EBE7DE); color: var(--ink-primary, #1F272D);
-        font: inherit; font-size: 0.9rem;
+        width: 100%; min-width: 0; padding: 0.54rem 0.72rem;
+        border: 1px solid var(--border-strong, #3E4D60); border-radius: 9px;
+        background: var(--bg-surface-alt, #162036); color: var(--ink-primary, #F4F7FB);
+        font: inherit; font-size: 0.89rem;
       }
-      .ka-har-quiz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.6rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-hairline, #D3CEC2); margin-bottom: 0.85rem; }
+      .ka-har-select:focus, .ka-har-input:focus { outline: none; border-color: var(--teal, #14B8A6); box-shadow: 0 0 0 2px var(--teal-soft, rgba(20,184,166,0.22)); }
+      .ka-har-quiz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.6rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border-hairline, rgba(148,163,184,0.2)); margin-bottom: 0.9rem; }
       .ka-har-q-card {
-        border: 1px solid var(--border-hairline, #D3CEC2); border-radius: 10px; padding: 0.85rem;
-        background: var(--bg-surface-alt, #EBE7DE); margin-bottom: 0.75rem;
+        border: 1px solid var(--border-hairline, rgba(148,163,184,0.22)); border-radius: 12px; padding: 0.92rem;
+        background: var(--bg-surface-alt, rgba(30,41,59,0.52)); margin-bottom: 0.8rem;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
       }
-      .ka-har-q-card.is-correct { border-color: var(--sage, #4B7957); }
-      .ka-har-q-card.is-wrong { border-color: var(--terracotta, #C0553A); }
-      .ka-har-q-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.45rem; }
-      .ka-har-q-text { font-weight: 600; font-size: 0.95rem; color: var(--ink-primary, #1F272D); margin-bottom: 0.6rem; line-height: 1.4; }
-      .ka-har-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+      .ka-har-q-card.is-correct { border-color: var(--sage, #34D399); box-shadow: 0 0 18px var(--sage-soft, rgba(52,211,153,0.16)); }
+      .ka-har-q-card.is-wrong { border-color: var(--terracotta, #FB7185); box-shadow: 0 0 18px var(--terracotta-soft, rgba(251,113,133,0.16)); }
+      .ka-har-q-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.48rem; }
+      .ka-har-q-text { font-weight: 600; font-size: 0.96rem; color: var(--ink-primary, #F4F7FB); margin-bottom: 0.65rem; line-height: 1.42; }
+      .ka-har-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
       .ka-har-opt {
-        text-align: left; padding: 0.55rem 0.7rem; border-radius: 8px; cursor: pointer;
-        border: 1px solid var(--border-strong, #B8B2A4); background: var(--bg-surface, #F2EFE8);
-        color: var(--ink-primary, #1F272D); font: inherit; font-size: 0.86rem; line-height: 1.3;
-        transition: border-color 120ms ease, background 120ms ease;
+        text-align: left; padding: 0.6rem 0.75rem; border-radius: 9px; cursor: pointer;
+        border: 1px solid var(--border-strong, #3E4D60); background: var(--bg-surface, rgba(15,23,42,0.72));
+        color: var(--ink-primary, #F4F7FB); font: inherit; font-size: 0.86rem; line-height: 1.32;
+        transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
       }
-      .ka-har-opt:hover { border-color: var(--teal, #1A6B6D); }
-      .ka-har-opt.is-selected { border-color: var(--teal, #1A6B6D); background: var(--teal-soft, #D6E7E6); color: var(--ink-primary, #1F272D); font-weight: 600; }
-      .ka-har-opt.is-right { border-color: var(--sage, #4B7957); background: var(--sage-soft, #DCE8DE); color: #1F272D; font-weight: 700; }
-      .ka-har-opt.is-bad { border-color: var(--terracotta, #C0553A); background: var(--terracotta-soft, #F2DDD6); color: #1F272D; }
-      .ka-har-explain { margin-top: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 7px; background: var(--bg-surface, #F2EFE8); border-left: 3px solid var(--teal, #1A6B6D); font-size: 0.83rem; color: var(--ink-primary, #1F272D); line-height: 1.4; }
-      .ka-har-conf-row { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin-top: 0.5rem; font-size: 0.74rem; color: var(--ink-secondary, #4C5760); }
-      .ka-har-conf-btn { padding: 0.14rem 0.42rem; font-size: 0.71rem; border-radius: 999px; border: 1px solid var(--border-strong, #B8B2A4); background: transparent; color: var(--ink-secondary, #4C5760); cursor: pointer; }
-      .ka-har-conf-btn.is-on { background: var(--indigo, #445B7E); border-color: var(--indigo, #445B7E); color: #fff; }
+      .ka-har-opt:hover { border-color: var(--teal, #14B8A6); }
+      .ka-har-opt.is-selected { border-color: var(--teal, #14B8A6); background: var(--teal-soft, rgba(20,184,166,0.18)); color: var(--ink-primary, #F4F7FB); font-weight: 600; box-shadow: 0 0 0 1px var(--teal, #14B8A6); }
+      .ka-har-opt.is-right { border-color: var(--sage, #34D399); background: var(--sage-soft, rgba(52,211,153,0.18)); color: var(--ink-primary, #F4F7FB); font-weight: 700; box-shadow: 0 0 0 1px var(--sage, #34D399); }
+      .ka-har-opt.is-bad { border-color: var(--terracotta, #FB7185); background: var(--terracotta-soft, rgba(251,113,133,0.18)); color: var(--ink-primary, #F4F7FB); box-shadow: 0 0 0 1px var(--terracotta, #FB7185); }
+      .ka-har-explain { margin-top: 0.65rem; padding: 0.62rem 0.78rem; border-radius: 8px; background: var(--bg-surface, rgba(15,23,42,0.72)); border-left: 3px solid var(--teal, #14B8A6); font-size: 0.84rem; color: var(--ink-primary, #F4F7FB); line-height: 1.44; }
+      .ka-har-conf-row { display: flex; flex-wrap: wrap; gap: 0.32rem; align-items: center; margin-top: 0.55rem; font-size: 0.74rem; color: var(--ink-secondary, #C3CEE0); }
+      .ka-har-conf-btn { padding: 0.16rem 0.48rem; font-size: 0.71rem; border-radius: 999px; border: 1px solid var(--border-strong, #3E4D60); background: transparent; color: var(--ink-secondary, #C3CEE0); cursor: pointer; }
+      .ka-har-conf-btn.is-on { background: var(--indigo, #60A5FA); border-color: var(--indigo, #60A5FA); color: #0A1020; font-weight: 700; }
+      [data-theme="mineral"] .ka-har-conf-btn.is-on { color: #FFFFFF; }
       .ka-har-verdict {
-        border: 1px solid var(--border-strong, #B8B2A4); border-left: 4px solid var(--teal, #1A6B6D);
-        border-radius: 10px; padding: 0.9rem; background: var(--bg-surface, #F2EFE8); margin-top: 0.6rem;
+        border: 1px solid var(--border-strong, #3E4D60); border-left: 4px solid var(--teal, #14B8A6);
+        border-radius: 12px; padding: 0.95rem; background: var(--bg-surface, rgba(15,23,42,0.78)); margin-top: 0.65rem;
       }
-      .ka-har-verdict.is-pass { border-left-color: var(--sage, #4B7957); }
-      .ka-har-verdict.is-gap { border-left-color: var(--terracotta, #C0553A); }
-      .ka-har-chips { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-top: 0.55rem; }
-      .ka-har-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.8rem; }
+      .ka-har-verdict.is-pass { border-left-color: var(--sage, #34D399); box-shadow: 0 0 22px var(--sage-soft, rgba(52,211,153,0.16)); }
+      .ka-har-verdict.is-gap { border-left-color: var(--terracotta, #FB7185); box-shadow: 0 0 22px var(--terracotta-soft, rgba(251,113,133,0.16)); }
+      .ka-har-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem; }
+      .ka-har-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.85rem; }
       .ka-har-path-card {
-        border: 1px solid var(--border-hairline, #D3CEC2); border-radius: 9px; padding: 0.7rem;
-        background: var(--bg-surface-alt, #EBE7DE); cursor: pointer; text-align: left; color: var(--ink-primary, #1F272D);
-        display: flex; flex-direction: column; gap: 0.25rem;
+        border: 1px solid var(--border-hairline, rgba(148,163,184,0.22)); border-radius: 11px; padding: 0.78rem;
+        background: var(--bg-surface-alt, rgba(30,41,59,0.5)); cursor: pointer; text-align: left; color: var(--ink-primary, #F4F7FB);
+        display: flex; flex-direction: column; gap: 0.28rem; transition: border-color 140ms ease, transform 140ms ease;
       }
-      .ka-har-path-card.is-active { border-color: var(--teal, #1A6B6D); background: var(--teal-soft, #D6E7E6); color: #1F272D; }
-      .ka-har-path-card.is-active .ka-har-stage-meta { color: #364148; }
-      .ka-har-syllabus-stage { border-left: 3px solid var(--indigo, #445B7E); padding-left: 0.8rem; margin: 0.8rem 0; }
+      .ka-har-path-card:hover { transform: translateY(-1px); border-color: var(--teal, #14B8A6); }
+      .ka-har-path-card.is-active {
+        border-color: var(--teal, #14B8A6);
+        background: linear-gradient(135deg, var(--teal-soft, rgba(20,184,166,0.2)), var(--indigo-soft, rgba(96,165,250,0.16)));
+        color: var(--ink-primary, #F4F7FB);
+        box-shadow: 0 0 0 1px var(--teal, #14B8A6) inset;
+      }
+      .ka-har-path-card.is-active .ka-har-stage-meta { color: var(--ink-secondary, #C3CEE0); }
+      .ka-har-syllabus-stage { border-left: 3px solid var(--indigo, #60A5FA); padding-left: 0.85rem; margin: 0.85rem 0; }
       .ka-har-syl-item {
         display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.45rem;
-        padding: 0.42rem 0.55rem; border-bottom: 1px solid var(--border-hairline, #D3CEC2);
+        padding: 0.46rem 0.58rem; border-bottom: 1px solid var(--border-hairline, rgba(148,163,184,0.16));
       }
       .ka-har-syl-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1 1 240px; }
-      .ka-har-syl-title { font-weight: 600; font-size: 0.87rem; color: var(--ink-primary, #1F272D); background: none; border: none; padding: 0; text-align: left; cursor: pointer; }
-      .ka-har-syl-title:hover { color: var(--teal, #1A6B6D); text-decoration: underline; }
+      .ka-har-syl-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+      .ka-har-syl-title { font-weight: 600; font-size: 0.87rem; color: var(--ink-primary, #F4F7FB); background: none; border: none; padding: 0; text-align: left; cursor: pointer; }
+      .ka-har-syl-title:hover { color: var(--teal, #14B8A6); text-decoration: underline; }
       .ka-har-mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.78rem; }
-      .ka-har-muted { font-size: 0.82rem; color: var(--ink-secondary, #4C5760); }
-      .ka-har-empty { text-align: center; padding: 1.4rem 1rem; color: var(--ink-secondary, #4C5760); }
+      .ka-har-muted { font-size: 0.82rem; color: var(--ink-secondary, #C3CEE0); }
+      .ka-har-empty { text-align: center; padding: 1.4rem 1rem; color: var(--ink-secondary, #C3CEE0); }
       @media (max-width: 1024px) {
         .ka-har-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ka-har-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -122,7 +165,6 @@ window.KA_TABS = window.KA_TABS || {};
         .ka-har-picker-row { grid-template-columns: 1fr; }
       }
     `;
-    document.head.appendChild(style);
   }
 
   function readMastery(ctx) {
@@ -137,9 +179,7 @@ window.KA_TABS = window.KA_TABS || {};
   function nodeScore(entry) {
     if (entry == null) return null;
     if (typeof entry === 'number') return { score: entry, total: 5 };
-    if (typeof entry === 'object' && typeof entry.score === 'number') {
-      return { score: entry.score, total: entry.total || 5 };
-    }
+    if (typeof entry === 'object' && typeof entry.score === 'number') return { score: entry.score, total: entry.total || 5 };
     return null;
   }
 
@@ -168,10 +208,9 @@ window.KA_TABS = window.KA_TABS || {};
 
   function getPrereqs(node) {
     if (!node) return [];
-    const list = Array.isArray(node.all_prereqs) && node.all_prereqs.length
+    return Array.isArray(node.all_prereqs) && node.all_prereqs.length
       ? node.all_prereqs
       : (Array.isArray(node.prereqs) ? node.prereqs : []);
-    return list;
   }
 
   function stageOrderMap(ctx) {
@@ -182,7 +221,6 @@ window.KA_TABS = window.KA_TABS || {};
     return map;
   }
 
-  // BFS transitive prerequisite closure + Kahn's topological sort
   function computeTopoClosure(ctx, targetIds) {
     const nodeMap = ctx.nodeMap || {};
     const sOrder = stageOrderMap(ctx);
@@ -190,40 +228,26 @@ window.KA_TABS = window.KA_TABS || {};
     const queue = [];
 
     for (const tid of targetIds) {
-      if (nodeMap[tid] && !seen.has(tid)) {
-        seen.add(tid);
-        queue.push(tid);
-      }
+      if (nodeMap[tid] && !seen.has(tid)) { seen.add(tid); queue.push(tid); }
     }
     while (queue.length) {
       const cur = queue.shift();
       const node = nodeMap[cur];
       if (!node) continue;
       for (const p of getPrereqs(node)) {
-        if (nodeMap[p] && !seen.has(p)) {
-          seen.add(p);
-          queue.push(p);
-        }
+        if (nodeMap[p] && !seen.has(p)) { seen.add(p); queue.push(p); }
       }
     }
 
     const indeg = {};
     const adj = {};
+    for (const id of seen) { indeg[id] = 0; adj[id] = []; }
     for (const id of seen) {
-      indeg[id] = 0;
-      adj[id] = [];
-    }
-    for (const id of seen) {
-      const node = nodeMap[id];
-      for (const p of getPrereqs(node)) {
-        if (seen.has(p) && p !== id) {
-          adj[p].push(id);
-          indeg[id] += 1;
-        }
+      for (const p of getPrereqs(nodeMap[id])) {
+        if (seen.has(p) && p !== id) { adj[p].push(id); indeg[id] += 1; }
       }
     }
 
-    const ready = Array.from(seen).filter((id) => indeg[id] === 0);
     const sortKey = (a, b) => {
       const na = nodeMap[a], nb = nodeMap[b];
       const sa = sOrder[na.stage] ?? 99, sb = sOrder[nb.stage] ?? 99;
@@ -231,21 +255,16 @@ window.KA_TABS = window.KA_TABS || {};
       if ((na.topo_depth ?? 0) !== (nb.topo_depth ?? 0)) return (na.topo_depth ?? 0) - (nb.topo_depth ?? 0);
       return na.title.localeCompare(nb.title);
     };
-    ready.sort(sortKey);
-
+    const ready = Array.from(seen).filter((id) => indeg[id] === 0).sort(sortKey);
     const ordered = [];
     while (ready.length) {
       const id = ready.shift();
       ordered.push(id);
       for (const nxt of adj[id]) {
         indeg[nxt] -= 1;
-        if (indeg[nxt] === 0) {
-          ready.push(nxt);
-          ready.sort(sortKey);
-        }
+        if (indeg[nxt] === 0) { ready.push(nxt); ready.sort(sortKey); }
       }
     }
-    // Safety fallback if unexpected cycle exists
     if (ordered.length < seen.size) {
       Array.from(seen).filter((id) => !ordered.includes(id)).sort(sortKey).forEach((id) => ordered.push(id));
     }
@@ -256,14 +275,10 @@ window.KA_TABS = window.KA_TABS || {};
     const stage = (ctx.stageMap && ctx.stageMap[stageId]) || ((ctx.data && ctx.data.stages) || []).find((s) => s.id === stageId);
     if (!stage || !Array.isArray(stage.alien_gate_5q) || !stage.alien_gate_5q.length) return;
     STATE.quiz = {
-      kind: 'stage',
-      id: stage.id,
+      kind: 'stage', id: stage.id,
       title: `${stage.id} Cross-Disciplinary 5Q Gate — ${stage.label}`,
       subtitle: `Ages ${stage.age_min}–${stage.age_max} · ${stage.isced || ''} · ${stage.india_equiv || ''}`,
-      questions: stage.alien_gate_5q,
-      answers: {},
-      confidences: {},
-      submitted: false,
+      questions: stage.alien_gate_5q, answers: {}, confidences: {}, submitted: false,
     };
   }
 
@@ -271,20 +286,15 @@ window.KA_TABS = window.KA_TABS || {};
     const node = ctx.nodeMap && ctx.nodeMap[nodeId];
     if (!node || !Array.isArray(node.mastery_5q) || !node.mastery_5q.length) return;
     STATE.quiz = {
-      kind: 'node',
-      id: node.id,
+      kind: 'node', id: node.id,
       title: `${ctx.term ? ctx.term(node) : node.title} — 5Q Mastery Gate`,
       subtitle: `${ctx.stageLabel ? ctx.stageLabel(node.stage) : node.stage} · ${ctx.domainLabel ? ctx.domainLabel(node.domain) : node.domain} · ~${node.est_hours || 0}h`,
-      questions: node.mastery_5q,
-      answers: {},
-      confidences: {},
-      submitted: false,
+      questions: node.mastery_5q, answers: {}, confidences: {}, submitted: false,
     };
   }
 
   function scoreQuiz(quiz) {
-    let correct = 0;
-    let answered = 0;
+    let correct = 0, answered = 0;
     const missed = [];
     quiz.questions.forEach((q, idx) => {
       if (typeof quiz.answers[idx] === 'number') {
@@ -302,8 +312,7 @@ window.KA_TABS = window.KA_TABS || {};
       if (m.q.remediation_node_id && ctx.nodeMap && ctx.nodeMap[m.q.remediation_node_id]) {
         seeds.add(m.q.remediation_node_id);
       } else if (quiz.kind === 'node') {
-        const node = ctx.nodeMap && ctx.nodeMap[quiz.id];
-        getPrereqs(node).forEach((p) => { if (ctx.nodeMap[p]) seeds.add(p); });
+        getPrereqs(ctx.nodeMap && ctx.nodeMap[quiz.id]).forEach((p) => { if (ctx.nodeMap[p]) seeds.add(p); });
       } else if (quiz.kind === 'stage' && m.q.domain) {
         const match = ((ctx.data && ctx.data.nodes) || []).find((n) => n.stage === quiz.id && n.domain === m.q.domain);
         if (match) seeds.add(match.id);
@@ -319,25 +328,21 @@ window.KA_TABS = window.KA_TABS || {};
       if (alienPaths.length) STATE.selectedPathId = alienPaths[0].id;
       else if (nodes.length) STATE.customTargetId = nodes[nodes.length - 1].id;
     }
-
     if (STATE.customTargetId && ctx.nodeMap && ctx.nodeMap[STATE.customTargetId]) {
       const target = ctx.nodeMap[STATE.customTargetId];
-      const ordered = computeTopoClosure(ctx, [target.id]);
       return {
         title: `Custom Path: Age 3 → ${target.title}`,
         description: `Exact transitive prerequisite closure from S0 foundations up to ${target.title} (${target.stage}), topologically ordered using Kahn's algorithm.`,
-        orderedIds: ordered,
+        orderedIds: computeTopoClosure(ctx, [target.id]),
         targetId: target.id,
         isCurated: false,
       };
     }
-
     const curated = alienPaths.find((p) => p.id === STATE.selectedPathId) || alienPaths[0];
     if (!curated) return { title: 'No path selected', description: '', orderedIds: [], targetId: '', isCurated: false };
     const seeds = Array.isArray(curated.ordered_node_ids) && curated.ordered_node_ids.length
       ? curated.ordered_node_ids
       : (curated.target_node_id ? [curated.target_node_id] : []);
-    // Union curated order with transitive prereqs so nothing upstream is dropped
     const fullIds = computeTopoClosure(ctx, seeds);
     return {
       title: curated.title,
@@ -353,14 +358,10 @@ window.KA_TABS = window.KA_TABS || {};
     const orderedNodes = pathData.orderedIds.map((id) => ctx.nodeMap[id]).filter(Boolean);
     const totalHours = orderedNodes.reduce((s, n) => s + (Number(n.est_hours) || 0), 0);
     const lines = [
-      `# ${pathData.title}`,
-      '',
-      pathData.description,
-      '',
+      `# ${pathData.title}`, '', pathData.description, '',
       `- Total Topics: ${orderedNodes.length}`,
       `- Estimated Study Time: ${totalHours} hours`,
-      `- Generated by KnowledgeAtlas (VidyaVishwa) Alien 5Q Harness`,
-      '',
+      `- Generated by KnowledgeAtlas (VidyaVishwa) Alien 5Q Harness`, '',
     ];
     for (const st of stages) {
       const grp = orderedNodes.filter((n) => n.stage === st.id);
@@ -386,11 +387,8 @@ window.KA_TABS = window.KA_TABS || {};
   function fallbackCopy(text) {
     try {
       const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
       const ok = document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
@@ -423,29 +421,28 @@ window.KA_TABS = window.KA_TABS || {};
       return [n.title, n.id, n.domain, n.stage, ...Object.values(n.terms || {})].join(' ').toLowerCase().includes(searchQ);
     });
 
-    // Ladder HTML
-    const ladderHtml = stages.map((st) => {
+    const ladderHtml = stages.map((st, idx) => {
+      const accent = STAGE_ACCENTS[idx % STAGE_ACCENTS.length];
       const stNodes = nodes.filter((n) => n.stage === st.id);
       const stMast = stNodes.filter((n) => isMastered(mastery[n.id])).length;
       const stPct = stNodes.length ? Math.round((stMast / stNodes.length) * 100) : 0;
       const gate = stageMastery[st.id];
       const gatePassed = gate && isMastered(gate);
       return `
-        <div class="ka-har-stage${gatePassed ? ' is-done' : ''}${st.id === 'S9' ? ' is-frontier' : ''}">
+        <div class="ka-har-stage${gatePassed ? ' is-done' : ''}${st.id === 'S9' ? ' is-frontier' : ''}" style="--st-accent:${accent};">
           <div class="ka-har-stage-top">
-            <span class="ka-har-stage-id">${esc(st.id)}</span>
+            <span class="ka-har-stage-id">${st.id === 'S9' ? '✦ ' : ''}${esc(st.id)}</span>
             ${gate ? `<span class="badge ${gatePassed ? 'status-at' : 'status-behind'}">Gate ${esc(gate.score)}/${esc(gate.total)}</span>` : `<span class="badge">${esc(st.age_min)}–${esc(st.age_max >= 27 ? '27+' : st.age_max)}y</span>`}
           </div>
           <div class="ka-har-stage-title">${esc(st.label)}</div>
           <div class="ka-har-stage-meta">${esc(st.isced || '')}${st.india_equiv ? ' · ' + esc(st.india_equiv) : ''}</div>
-          <div class="ka-har-stage-meta ka-har-mono">${stMast}/${stNodes.length} nodes mastered (${stPct}%)</div>
+          <div class="ka-har-stage-meta ka-har-mono">${stMast}/${stNodes.length} mastered (${stPct}%)</div>
           <div class="ka-har-mini-bar"><div class="ka-har-mini-fill" style="width:${stPct}%"></div></div>
-          <button type="button" class="btn${STATE.quiz && STATE.quiz.kind === 'stage' && STATE.quiz.id === st.id ? ' btn-primary' : ''}" style="margin-top:0.25rem;width:100%;" data-start-stage="${esc(st.id)}">Take Stage 5Q Gate</button>
+          <button type="button" class="btn${STATE.quiz && STATE.quiz.kind === 'stage' && STATE.quiz.id === st.id ? ' btn-primary' : ''}" style="margin-top:0.28rem;width:100%;" data-start-stage="${esc(st.id)}">Take Stage 5Q Gate</button>
         </div>
       `;
     }).join('');
 
-    // Active Quiz HTML
     let quizHtml = '';
     if (STATE.quiz) {
       const qz = STATE.quiz;
@@ -460,7 +457,7 @@ window.KA_TABS = window.KA_TABS || {};
         <div class="ka-har-quiz-head">
           <div>
             <h4 style="margin:0;">${esc(qz.title)}</h4>
-            <div class="ka-har-muted" style="margin-top:0.15rem;">${esc(qz.subtitle)}</div>
+            <div class="ka-har-muted" style="margin-top:0.18rem;">${esc(qz.subtitle)}</div>
           </div>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
             ${qz.kind === 'node' ? `<button type="button" class="btn" data-open-node="${esc(qz.id)}">Inspect Node</button>` : ''}
@@ -474,13 +471,14 @@ window.KA_TABS = window.KA_TABS || {};
           const right = answered && picked === q.answer_idx;
           const showEval = answered || qz.submitted;
           const conf = qz.confidences[idx] || null;
+          const qdc = q.domain ? domColor(ctx, q.domain) : '';
           return `
             <div class="ka-har-q-card${showEval ? (right ? ' is-correct' : (answered ? ' is-wrong' : '')) : ''}">
               <div class="ka-har-q-meta">
-                <div>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
                   <span class="badge">Q${idx + 1} of ${qz.questions.length}</span>
                   ${q.level ? `<span class="badge">Level L${esc(q.level)}</span>` : ''}
-                  ${q.domain ? `<span class="pill">${esc(ctx.domainLabel ? ctx.domainLabel(q.domain) : q.domain)}</span>` : ''}
+                  ${q.domain ? `<span class="pill"><span class="ka-har-syl-dot" style="background:${esc(qdc)};display:inline-block;margin-right:0.3rem;"></span>${esc(ctx.domainLabel ? ctx.domainLabel(q.domain) : q.domain)}</span>` : ''}
                 </div>
                 ${showEval && answered ? `<span class="badge ${right ? 'status-at' : 'sev-high'}">${right ? 'Correct' : 'Needs Review'}</span>` : ''}
               </div>
@@ -491,9 +489,7 @@ window.KA_TABS = window.KA_TABS || {};
                   if (showEval && answered) {
                     if (oi === q.answer_idx) cls += ' is-right';
                     else if (oi === picked && oi !== q.answer_idx) cls += ' is-bad';
-                  } else if (oi === picked) {
-                    cls += ' is-selected';
-                  }
+                  } else if (oi === picked) cls += ' is-selected';
                   return `<button type="button" class="${cls}" data-q-idx="${idx}" data-opt-idx="${oi}"><strong>${String.fromCharCode(65 + oi)}.</strong> ${esc(opt)}</button>`;
                 }).join('')}
               </div>
@@ -505,7 +501,7 @@ window.KA_TABS = window.KA_TABS || {};
                 <div class="ka-har-explain">
                   <strong>Explanation:</strong> ${esc(q.explanation || 'Review the foundational prerequisite concept.')}
                   ${!right && q.remediation_node_id && ctx.nodeMap && ctx.nodeMap[q.remediation_node_id] ? `
-                    <div style="margin-top:0.4rem;">
+                    <div style="margin-top:0.45rem;">
                       <button type="button" class="btn" data-open-node="${esc(q.remediation_node_id)}">Study First → ${esc(ctx.nodeMap[q.remediation_node_id].title)}</button>
                     </div>
                   ` : ''}
@@ -530,11 +526,12 @@ window.KA_TABS = window.KA_TABS || {};
               <div class="ka-har-chips">
                 ${recoveryNodes.map((n, i) => `
                   <button type="button" class="pill" data-open-node="${esc(n.id)}" title="${esc(n.summary || '')}">
+                    <span class="ka-har-syl-dot" style="background:${esc(domColor(ctx, n.domain))};display:inline-block;margin-right:0.25rem;"></span>
                     ${i + 1}. <strong>${esc(n.stage)}</strong> ${esc(n.title)} (~${esc(n.est_hours || 0)}h)
                   </button>
                 `).join('')}
               </div>
-              <div style="margin-top:0.55rem;">
+              <div style="margin-top:0.6rem;">
                 <button type="button" class="btn" id="ka-har-retake-btn-2">Retake Gate</button>
               </div>
             ` : `<p class="ka-har-muted" style="margin:0.4rem 0 0;">Clean sweep — no missing upstream prerequisites detected for this gate.</p>`}
@@ -542,48 +539,37 @@ window.KA_TABS = window.KA_TABS || {};
         ` : ''}
       `;
     } else {
-      quizHtml = `
-        <div class="ka-har-empty">
-          Choose any <strong>Stage 5Q Gate</strong> from the ladder above, or pick an individual topic above to start an interactive diagnostic.
-        </div>
-      `;
+      quizHtml = `<div class="ka-har-empty">Choose any <strong>Stage 5Q Gate</strong> from the ladder above, or pick an individual topic to start an interactive diagnostic.</div>`;
     }
 
-    // Section C: Alien Path Generator
     const pathData = getActivePathData(ctx);
     const orderedNodes = pathData.orderedIds.map((id) => ctx.nodeMap[id]).filter(Boolean);
     const pathHours = orderedNodes.reduce((s, n) => s + (Number(n.est_hours) || 0), 0);
     const pathMast = orderedNodes.filter((n) => isMastered(mastery[n.id])).length;
-    const inOmit = orderedNodes.filter((n) => {
-      const b = n.boards && n.boards.IN_NCERT_CBSE;
-      return !b || b.status === 'omitted';
-    }).length;
-    const glOmit = orderedNodes.filter((n) => {
-      const b = n.boards && n.boards.GL_SG;
-      return !b || b.status === 'omitted';
-    }).length;
-    const mhBehind = orderedNodes.filter((n) => {
-      const d = n.board_deltas && n.board_deltas.IN_MH;
-      return d && d.status_vs_median === 'behind';
-    }).length;
+    const inOmit = orderedNodes.filter((n) => { const b = n.boards && n.boards.IN_NCERT_CBSE; return !b || b.status === 'omitted'; }).length;
+    const glOmit = orderedNodes.filter((n) => { const b = n.boards && n.boards.GL_SG; return !b || b.status === 'omitted'; }).length;
+    const mhBehind = orderedNodes.filter((n) => { const d = n.board_deltas && n.board_deltas.IN_MH; return d && d.status_vs_median === 'behind'; }).length;
 
-    const groupedHtml = stages.map((st) => {
+    const groupedHtml = stages.map((st, idx) => {
       const grp = orderedNodes.filter((n) => n.stage === st.id);
       if (!grp.length) return '';
       const grpH = grp.reduce((s, n) => s + (Number(n.est_hours) || 0), 0);
+      const accent = STAGE_ACCENTS[idx % STAGE_ACCENTS.length];
       return `
-        <div class="ka-har-syllabus-stage">
+        <div class="ka-har-syllabus-stage" style="border-left-color:${accent};">
           <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.25rem;">
-            <strong>${esc(st.id)} · ${esc(st.label)}</strong>
+            <strong><span style="color:${accent};">${esc(st.id)}</span> · ${esc(st.label)}</strong>
             <span class="ka-har-mono ka-har-muted">${grp.length} topics · ~${grpH}h</span>
           </div>
           ${grp.map((n) => {
             const done = isMastered(mastery[n.id]);
             const med = typeof n.global_median_age === 'number' ? `Med ${n.global_median_age}y` : 'Frontier';
+            const dc = domColor(ctx, n.domain);
             return `
               <div class="ka-har-syl-item">
                 <div class="ka-har-syl-left">
                   <input type="checkbox" ${done ? 'checked' : ''} data-toggle-mastery="${esc(n.id)}" aria-label="Mark ${esc(n.title)} mastered" />
+                  <span class="ka-har-syl-dot" style="background:${esc(dc)};"></span>
                   <button type="button" class="ka-har-syl-title" data-open-node="${esc(n.id)}">${esc(ctx.term ? ctx.term(n) : n.title)}</button>
                 </div>
                 <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
@@ -628,12 +614,12 @@ window.KA_TABS = window.KA_TABS || {};
         </section>
 
         <section class="folio-card">
-          <h3 style="margin:0 0 0.65rem;">A. 10-Stage Alien Ladder (S0–S9)</h3>
+          <h3 style="margin:0 0 0.7rem;">A. 10-Stage Alien Ladder (S0–S9)</h3>
           <div class="ka-har-ladder">${ladderHtml}</div>
         </section>
 
         <section class="folio-card" id="ka-har-runner-card">
-          <h3 style="margin:0 0 0.55rem;">B. Interactive 5-Question Diagnostic Runner</h3>
+          <h3 style="margin:0 0 0.6rem;">B. Interactive 5-Question Diagnostic Runner</h3>
           <div class="ka-har-picker-row">
             <input type="search" id="ka-har-node-search" class="ka-har-input" placeholder="Search any topic to load its 5Q gate…" value="${esc(STATE.nodeSearch)}" />
             <select id="ka-har-node-select" class="ka-har-select" aria-label="Pick a node 5Q gate">
@@ -665,8 +651,8 @@ window.KA_TABS = window.KA_TABS || {};
             `).join('')}
           </div>
 
-          <div style="margin-bottom:0.8rem;">
-            <label for="ka-har-custom-target" class="ka-har-muted" style="display:block;margin-bottom:0.25rem;">Or pick ANY target node (S0–S9) to generate its custom minimal syllabus:</label>
+          <div style="margin-bottom:0.85rem;">
+            <label for="ka-har-custom-target" class="ka-har-muted" style="display:block;margin-bottom:0.28rem;">Or pick ANY target node (S0–S9) to generate its custom minimal syllabus:</label>
             <select id="ka-har-custom-target" class="ka-har-select">
               <option value="">— Use curated Alien Path above —</option>
               ${stages.map((st) => {
@@ -677,7 +663,7 @@ window.KA_TABS = window.KA_TABS || {};
             </select>
           </div>
 
-          <div class="kpi-strip" style="margin-bottom:0.8rem;">
+          <div class="kpi-strip" style="margin-bottom:0.85rem;">
             <div class="kpi-card"><div class="kpi-value">${orderedNodes.length}</div><div class="kpi-label">Topics in Closure</div></div>
             <div class="kpi-card"><div class="kpi-value">${pathHours}h</div><div class="kpi-label">Estimated Study Hours</div></div>
             <div class="kpi-card"><div class="kpi-value">${pathMast}/${orderedNodes.length}</div><div class="kpi-label">Mastered on Path</div></div>
@@ -693,7 +679,6 @@ window.KA_TABS = window.KA_TABS || {};
       </div>
     `;
 
-    // Bind events
     container.querySelectorAll('[data-start-stage]').forEach((btn) => {
       btn.addEventListener('click', () => {
         startStageQuiz(ctx, btn.getAttribute('data-start-stage'));
@@ -713,10 +698,7 @@ window.KA_TABS = window.KA_TABS || {};
     });
 
     container.querySelector('#ka-har-node-select').addEventListener('change', (e) => {
-      if (e.target.value) {
-        startNodeQuiz(ctx, e.target.value);
-        renderView(container, ctx);
-      }
+      if (e.target.value) { startNodeQuiz(ctx, e.target.value); renderView(container, ctx); }
     });
 
     container.querySelectorAll('[data-opt-idx]').forEach((btn) => {
@@ -728,11 +710,8 @@ window.KA_TABS = window.KA_TABS || {};
         const res = scoreQuiz(STATE.quiz);
         if (res.answered === res.total) {
           STATE.quiz.submitted = true;
-          if (STATE.quiz.kind === 'node' && typeof ctx.setMastery === 'function') {
-            ctx.setMastery(STATE.quiz.id, res.correct, res.total);
-          } else if (STATE.quiz.kind === 'stage') {
-            writeStageMastery(STATE.quiz.id, res.correct, res.total);
-          }
+          if (STATE.quiz.kind === 'node' && typeof ctx.setMastery === 'function') ctx.setMastery(STATE.quiz.id, res.correct, res.total);
+          else if (STATE.quiz.kind === 'stage') writeStageMastery(STATE.quiz.id, res.correct, res.total);
         }
         renderView(container, ctx);
       });
@@ -741,50 +720,35 @@ window.KA_TABS = window.KA_TABS || {};
     container.querySelectorAll('[data-conf-q]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!STATE.quiz) return;
-        const qi = Number(btn.getAttribute('data-conf-q'));
-        const lv = Number(btn.getAttribute('data-conf-lv'));
-        STATE.quiz.confidences[qi] = lv;
+        STATE.quiz.confidences[Number(btn.getAttribute('data-conf-q'))] = Number(btn.getAttribute('data-conf-lv'));
         renderView(container, ctx);
       });
     });
 
     const submitBtn = container.querySelector('#ka-har-submit-quiz');
-    if (submitBtn) {
-      submitBtn.addEventListener('click', () => {
-        if (!STATE.quiz) return;
-        STATE.quiz.submitted = true;
-        const res = scoreQuiz(STATE.quiz);
-        if (STATE.quiz.kind === 'node' && typeof ctx.setMastery === 'function') {
-          ctx.setMastery(STATE.quiz.id, res.correct, res.total);
-        } else if (STATE.quiz.kind === 'stage') {
-          writeStageMastery(STATE.quiz.id, res.correct, res.total);
-        }
-        renderView(container, ctx);
-      });
-    }
+    if (submitBtn) submitBtn.addEventListener('click', () => {
+      if (!STATE.quiz) return;
+      STATE.quiz.submitted = true;
+      const res = scoreQuiz(STATE.quiz);
+      if (STATE.quiz.kind === 'node' && typeof ctx.setMastery === 'function') ctx.setMastery(STATE.quiz.id, res.correct, res.total);
+      else if (STATE.quiz.kind === 'stage') writeStageMastery(STATE.quiz.id, res.correct, res.total);
+      renderView(container, ctx);
+    });
 
     ['#ka-har-retake-btn', '#ka-har-retake-btn-2'].forEach((sel) => {
       const b = container.querySelector(sel);
       if (b) b.addEventListener('click', () => {
         if (!STATE.quiz) return;
-        STATE.quiz.answers = {};
-        STATE.quiz.confidences = {};
-        STATE.quiz.submitted = false;
+        STATE.quiz.answers = {}; STATE.quiz.confidences = {}; STATE.quiz.submitted = false;
         renderView(container, ctx);
       });
     });
 
     const closeBtn = container.querySelector('#ka-har-close-quiz');
-    if (closeBtn) closeBtn.addEventListener('click', () => {
-      STATE.quiz = null;
-      renderView(container, ctx);
-    });
+    if (closeBtn) closeBtn.addEventListener('click', () => { STATE.quiz = null; renderView(container, ctx); });
 
     container.querySelectorAll('[data-open-node]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-open-node');
-        if (ctx.openNode && id) ctx.openNode(id);
-      });
+      btn.addEventListener('click', () => { const id = btn.getAttribute('data-open-node'); if (ctx.openNode && id) ctx.openNode(id); });
     });
 
     container.querySelectorAll('[data-launch-node-quiz]').forEach((btn) => {
@@ -798,32 +762,25 @@ window.KA_TABS = window.KA_TABS || {};
 
     container.querySelectorAll('[data-toggle-mastery]').forEach((chk) => {
       chk.addEventListener('change', (e) => {
-        const id = chk.getAttribute('data-toggle-mastery');
-        if (typeof ctx.setMastery === 'function') {
-          ctx.setMastery(id, e.target.checked ? 5 : 0, 5);
-        }
+        if (typeof ctx.setMastery === 'function') ctx.setMastery(chk.getAttribute('data-toggle-mastery'), e.target.checked ? 5 : 0, 5);
         renderView(container, ctx);
       });
     });
 
     container.querySelectorAll('[data-select-path]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        STATE.selectedPathId = btn.getAttribute('data-select-path');
-        STATE.customTargetId = '';
-        STATE.copyMsg = '';
+        STATE.selectedPathId = btn.getAttribute('data-select-path'); STATE.customTargetId = ''; STATE.copyMsg = '';
         renderView(container, ctx);
       });
     });
 
     container.querySelector('#ka-har-custom-target').addEventListener('change', (e) => {
-      STATE.customTargetId = e.target.value;
-      STATE.copyMsg = '';
+      STATE.customTargetId = e.target.value; STATE.copyMsg = '';
       renderView(container, ctx);
     });
 
     container.querySelector('#ka-har-copy-md').addEventListener('click', () => {
-      const md = buildSyllabusMarkdown(ctx, pathData, mastery);
-      copyText(md).then((ok) => {
+      copyText(buildSyllabusMarkdown(ctx, pathData, mastery)).then((ok) => {
         STATE.copyMsg = ok ? 'Copied Markdown!' : 'Copy blocked by browser';
         renderView(container, ctx);
         setTimeout(() => { STATE.copyMsg = ''; if (container.isConnected) renderView(container, ctx); }, 2600);
@@ -831,21 +788,11 @@ window.KA_TABS = window.KA_TABS || {};
     });
 
     container.querySelector('#ka-har-export-btn').addEventListener('click', () => {
-      const payload = {
-        app: 'KnowledgeAtlas (VidyaVishwa)',
-        exported_at: new Date().toISOString(),
-        nodes: readMastery(ctx),
-        stages: readStageMastery(),
-      };
+      const payload = { app: 'KnowledgeAtlas (VidyaVishwa)', exported_at: new Date().toISOString(), nodes: readMastery(ctx), stages: readStageMastery() };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'knowledgeatlas-progress.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = 'knowledgeatlas-progress.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       STATE.importMsg = 'Exported knowledgeatlas-progress.json';
       renderView(container, ctx);
     });
@@ -862,10 +809,7 @@ window.KA_TABS = window.KA_TABS || {};
           Object.entries(nodeEntries).forEach(([nid, val]) => {
             if (!ctx.nodeMap || !ctx.nodeMap[nid]) return;
             const ns = nodeScore(val);
-            if (ns && typeof ctx.setMastery === 'function') {
-              ctx.setMastery(nid, ns.score, ns.total);
-              count += 1;
-            }
+            if (ns && typeof ctx.setMastery === 'function') { ctx.setMastery(nid, ns.score, ns.total); count += 1; }
           });
           if (parsed.stages && typeof parsed.stages === 'object') {
             Object.entries(parsed.stages).forEach(([sid, val]) => {
@@ -883,21 +827,14 @@ window.KA_TABS = window.KA_TABS || {};
     });
 
     const resetBtn = container.querySelector('#ka-har-reset-btn');
-    if (resetBtn) resetBtn.addEventListener('click', () => {
-      STATE.confirmReset = true;
-      renderView(container, ctx);
-    });
+    if (resetBtn) resetBtn.addEventListener('click', () => { STATE.confirmReset = true; renderView(container, ctx); });
     const cancelReset = container.querySelector('#ka-har-cancel-reset');
-    if (cancelReset) cancelReset.addEventListener('click', () => {
-      STATE.confirmReset = false;
-      renderView(container, ctx);
-    });
+    if (cancelReset) cancelReset.addEventListener('click', () => { STATE.confirmReset = false; renderView(container, ctx); });
     const confirmReset = container.querySelector('#ka-har-confirm-reset');
     if (confirmReset) confirmReset.addEventListener('click', () => {
       if (typeof ctx.clearMastery === 'function') ctx.clearMastery();
       try { localStorage.removeItem(STAGE_KEY); } catch (_) {}
-      STATE.confirmReset = false;
-      STATE.importMsg = 'Progress reset.';
+      STATE.confirmReset = false; STATE.importMsg = 'Progress reset.';
       renderView(container, ctx);
     });
   }
@@ -910,9 +847,11 @@ window.KA_TABS = window.KA_TABS || {};
       if (!STATE.bound && ctx) {
         STATE.bound = true;
         const rerender = () => {
-          if (STATE.lastContainer && STATE.lastContainer.isConnected && STATE.lastContainer.offsetParent !== null) {
-            renderView(STATE.lastContainer, STATE.lastCtx || ctx);
-          }
+          requestAnimationFrame(() => {
+            if (STATE.lastContainer && STATE.lastContainer.isConnected && STATE.lastContainer.offsetParent !== null) {
+              renderView(STATE.lastContainer, STATE.lastCtx || ctx);
+            }
+          });
         };
         if (typeof ctx.onLangChange === 'function') ctx.onLangChange(rerender);
         if (typeof ctx.onThemeChange === 'function') ctx.onThemeChange(rerender);

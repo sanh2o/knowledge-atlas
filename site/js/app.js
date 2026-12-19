@@ -1,4 +1,4 @@
-/* KnowledgeAtlas (VidyaVishwa) — Main Application Runtime, Routing & Inspector Drawer */
+/* KnowledgeAtlas (VidyaVishwa) v2.0 — Main Runtime, Theme, Routing & Vivid Inspector Drawer */
 window.KA_TABS = window.KA_TABS || {};
 
 (function () {
@@ -7,7 +7,7 @@ window.KA_TABS = window.KA_TABS || {};
   var STORAGE_MASTERY = 'ka_mastery_v1';
   var STORAGE_LANG = 'ka_lang_v1';
   var STORAGE_BRIDGE = 'ka_bridge_v1';
-  var STORAGE_THEME = 'ka_theme_v1';
+  var STORAGE_THEME = 'ka_theme_v2'; // v2.0 defaults to Luminous Deep Cosmos ('night')
 
   var VALID_TABS = ['universe', 'compare', 'harness', 'audit', 'sources'];
   var i18nLib = window.KA_I18N;
@@ -17,41 +17,46 @@ window.KA_TABS = window.KA_TABS || {};
   var themeListeners = [];
   var activeTab = 'universe';
   var activeDrawerNodeId = null;
-  var quizAnswers = {}; // nodeId -> { qIdx: optIdx }
+  var quizAnswers = {};
   var toastTimer = null;
 
   function safeGet(key, fallback) {
     try {
       var val = localStorage.getItem(key);
       return val !== null ? val : fallback;
-    } catch (_) {
-      return fallback;
-    }
+    } catch (_) { return fallback; }
   }
 
   function safeSet(key, val) {
-    try {
-      localStorage.setItem(key, val);
-    } catch (_) {}
+    try { localStorage.setItem(key, val); } catch (_) {}
+  }
+
+  function hexToRgba(hex, alpha) {
+    if (!hex || hex.charAt(0) !== '#') return 'rgba(20,184,166,' + alpha + ')';
+    var r = parseInt(hex.slice(1, 3), 16);
+    var g = parseInt(hex.slice(3, 5), 16);
+    var b = parseInt(hex.slice(5, 7), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  function domainColor(domainId) {
+    if (window.KA_GRAPH && window.KA_GRAPH.getDomainColor) {
+      return window.KA_GRAPH.getDomainColor(domainId, window.KA ? window.KA.theme : 'night');
+    }
+    var dom = window.KA && window.KA.domainMap && window.KA.domainMap[domainId];
+    return (dom && dom.color) ? dom.color : '#14B8A6';
   }
 
   function getMastery() {
     try {
-      var raw = safeGet(STORAGE_MASTERY, '{}');
-      var parsed = JSON.parse(raw);
+      var parsed = JSON.parse(safeGet(STORAGE_MASTERY, '{}'));
       return (parsed && typeof parsed === 'object') ? parsed : {};
-    } catch (_) {
-      return {};
-    }
+    } catch (_) { return {}; }
   }
 
   function setMastery(nodeId, score, total) {
     var m = getMastery();
-    m[nodeId] = {
-      score: Number(score) || 0,
-      total: Number(total) || 5,
-      updated_at: new Date().toISOString()
-    };
+    m[nodeId] = { score: Number(score) || 0, total: Number(total) || 5, updated_at: new Date().toISOString() };
     safeSet(STORAGE_MASTERY, JSON.stringify(m));
     if (window.KA_TABS.universe && window.KA_TABS.universe.refreshMastery) {
       window.KA_TABS.universe.refreshMastery();
@@ -84,10 +89,8 @@ window.KA_TABS = window.KA_TABS || {};
     var x = (evt && evt.clientX != null ? evt.clientX : 100) + pad;
     var y = (evt && evt.clientY != null ? evt.clientY : 100) + pad;
     var rect = tt.getBoundingClientRect();
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    if (x + rect.width > vw - 10) x = Math.max(10, (evt.clientX || 0) - rect.width - pad);
-    if (y + rect.height > vh - 10) y = Math.max(10, (evt.clientY || 0) - rect.height - pad);
+    if (x + rect.width > window.innerWidth - 10) x = Math.max(10, (evt.clientX || 0) - rect.width - pad);
+    if (y + rect.height > window.innerHeight - 10) y = Math.max(10, (evt.clientY || 0) - rect.height - pad);
     tt.style.left = x + 'px';
     tt.style.top = y + 'px';
   }
@@ -102,10 +105,7 @@ window.KA_TABS = window.KA_TABS || {};
     var tabPart = rawHash;
     var hashQuery = '';
     var qIdx = rawHash.indexOf('?');
-    if (qIdx !== -1) {
-      tabPart = rawHash.slice(0, qIdx);
-      hashQuery = rawHash.slice(qIdx + 1);
-    }
+    if (qIdx !== -1) { tabPart = rawHash.slice(0, qIdx); hashQuery = rawHash.slice(qIdx + 1); }
     var tab = VALID_TABS.indexOf(tabPart) !== -1 ? tabPart : 'universe';
     var params = new URLSearchParams(window.location.search || '');
     var hParams = new URLSearchParams(hashQuery);
@@ -116,16 +116,12 @@ window.KA_TABS = window.KA_TABS || {};
   function setHash(tabId, nodeId) {
     var target = '#' + tabId + (nodeId ? '?node=' + encodeURIComponent(nodeId) : '');
     if (window.location.hash !== target) {
-      try {
-        history.replaceState(null, '', target);
-      } catch (_) {
-        window.location.hash = target;
-      }
+      try { history.replaceState(null, '', target); } catch (_) { window.location.hash = target; }
     }
   }
 
   function applyTheme(theme) {
-    var t = theme === 'night' ? 'night' : 'mineral';
+    var t = theme === 'mineral' ? 'mineral' : 'night';
     window.KA.theme = t;
     document.documentElement.setAttribute('data-theme', t);
     safeSet(STORAGE_THEME, t);
@@ -133,15 +129,17 @@ window.KA_TABS = window.KA_TABS || {};
     var moon = document.getElementById('theme-icon-moon');
     var sun = document.getElementById('theme-icon-sun');
     if (moon && sun) {
-      moon.classList.toggle('hidden', t === 'night');
+      // In Cosmos (night), show Sun icon (click to switch to Daylight); in Daylight (mineral), show Moon icon
       sun.classList.toggle('hidden', t !== 'night');
+      moon.classList.toggle('hidden', t === 'night');
     }
     var metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', t === 'night' ? '#0F141B' : '#2A343B');
+    if (metaTheme) metaTheme.setAttribute('content', t === 'night' ? '#0A1020' : '#F8F5EE');
 
     if (window.KA_TABS.universe && window.KA_TABS.universe.refreshTheme) {
       window.KA_TABS.universe.refreshTheme();
     }
+    if (activeDrawerNodeId) renderInspector(activeDrawerNodeId);
     themeListeners.forEach(function (fn) {
       try { fn(t); } catch (_) {}
     });
@@ -170,12 +168,8 @@ window.KA_TABS = window.KA_TABS || {};
     if (window.KA_TABS.universe && window.KA_TABS.universe.refreshLanguage) {
       window.KA_TABS.universe.refreshLanguage();
     }
-    if (activeTab !== 'universe') {
-      renderTabPanel(activeTab, null);
-    }
-    if (activeDrawerNodeId) {
-      renderInspector(activeDrawerNodeId);
-    }
+    if (activeTab !== 'universe') renderTabPanel(activeTab, null);
+    if (activeDrawerNodeId) renderInspector(activeDrawerNodeId);
     langListeners.forEach(function (fn) {
       try { fn(window.KA.lang, window.KA.bilingualBridge); } catch (_) {}
     });
@@ -196,16 +190,18 @@ window.KA_TABS = window.KA_TABS || {};
           '</div>';
       }
     } else {
-      panelEl.innerHTML =
-        '<div class="folio-card empty-state">' +
-          '<p>This view module (<code>tab_' + esc(tabId) + '.js</code>) is not loaded yet.</p>' +
-        '</div>';
+      panelEl.innerHTML = '<div class="folio-card empty-state"><p>Module <code>tab_' + esc(tabId) + '.js</code> not loaded.</p></div>';
     }
   }
 
   function navigateTab(tabId, opts) {
     var target = VALID_TABS.indexOf(tabId) !== -1 ? tabId : 'universe';
     activeTab = target;
+
+    var mainEl = document.getElementById('main-content');
+    var footerEl = document.getElementById('site-footer');
+    if (mainEl) mainEl.classList.toggle('is-universe', target === 'universe');
+    if (footerEl) footerEl.classList.toggle('is-universe-hidden', target === 'universe');
 
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
       var isMatch = btn.getAttribute('data-tab') === target;
@@ -226,7 +222,7 @@ window.KA_TABS = window.KA_TABS || {};
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  /* ==================== INSPECTOR DRAWER ==================== */
+  /* ==================== VIVID DOMAIN-BANNER INSPECTOR DRAWER ==================== */
   function statusBadgeClass(status) {
     if (status === 'ahead') return 'status-ahead';
     if (status === 'at_median' || status === 'covered') return 'status-at';
@@ -284,25 +280,30 @@ window.KA_TABS = window.KA_TABS || {};
 
   function ageToPct(age) {
     var minAge = 3, maxAge = 28;
-    var clamped = Math.max(minAge, Math.min(maxAge, age));
-    return ((clamped - minAge) / (maxAge - minAge)) * 100;
+    return ((Math.max(minAge, Math.min(maxAge, age)) - minAge) / (maxAge - minAge)) * 100;
   }
 
   function renderInspector(nodeId) {
     var ctx = window.KA;
     var node = ctx.nodeMap[nodeId];
     if (!node) return;
-    var dom = ctx.domainMap[node.domain] || {};
+    var col = domainColor(node.domain);
     var mastery = getMastery()[node.id];
 
-    // Header
+    var drawerEl = document.getElementById('node-drawer');
+    if (drawerEl) {
+      drawerEl.style.setProperty('--drawer-accent', col);
+      drawerEl.style.setProperty('--drawer-accent-soft', hexToRgba(col, ctx.theme === 'mineral' ? 0.13 : 0.22));
+    }
+
     var pillsEl = document.getElementById('drawer-pills');
     var titleEl = document.getElementById('drawer-title');
     var natEl = document.getElementById('drawer-native-term');
+    var quickEl = document.getElementById('drawer-quick-actions');
     var bodyEl = document.getElementById('drawer-body');
 
     pillsEl.innerHTML =
-      '<span class="badge"><span class="badge-dot" style="background:' + esc(dom.color || '#1A6B6D') + '"></span>' + esc(ctx.domainLabel(node.domain)) + '</span>' +
+      '<span class="badge" style="border-color:' + esc(col) + ';color:' + esc(col) + '"><span class="badge-dot" style="background:' + esc(col) + '"></span>' + esc(ctx.domainLabel(node.domain)) + '</span>' +
       '<span class="badge mono">' + esc(node.stage) + ' · ' + esc(ctx.stageLabel(node.stage)) + '</span>' +
       '<span class="badge mono">' + esc(node.est_hours || '—') + 'h</span>' +
       (node.global_median_age != null ? '<span class="badge status-at mono">Median ' + esc(node.global_median_age) + 'y</span>' : '') +
@@ -315,13 +316,30 @@ window.KA_TABS = window.KA_TABS || {};
       natEl.textContent = nativeTxt;
       natEl.hidden = false;
     } else if (altScripts.length) {
-      natEl.innerHTML = '<span class="muted" style="font-size:12px">' + altScripts.map(function (k) { return esc(node.terms[k]); }).join(' · ') + '</span>';
+      natEl.innerHTML = '<span class="muted" style="font-size:12px;font-weight:400">' + altScripts.map(function (k) { return esc(node.terms[k]); }).join(' · ') + '</span>';
       natEl.hidden = false;
     } else {
       natEl.hidden = true;
     }
 
-    // Prereqs & Unlocks
+    if (quickEl) {
+      quickEl.innerHTML =
+        '<button type="button" class="btn btn-sm btn-primary" id="dq-trace-btn">✦ Trace from Age 3</button>' +
+        '<button type="button" class="btn btn-sm" id="dq-quiz-btn">✓ Jump to 5Q Gate</button>' +
+        '<button type="button" class="btn btn-sm" id="dq-translate-btn">Translate</button>';
+      quickEl.querySelector('#dq-trace-btn').addEventListener('click', function () {
+        navigateTab('harness', { nodeId: node.id });
+        closeDrawer();
+      });
+      quickEl.querySelector('#dq-quiz-btn').addEventListener('click', function () {
+        var qsEl = bodyEl.querySelector('#drawer-quiz-section');
+        if (qsEl) qsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      quickEl.querySelector('#dq-translate-btn').addEventListener('click', function () {
+        openTranslateHelper(node.title + '\n\n' + (node.summary || '') + '\n\nWhy it matters: ' + (node.why_it_matters || ''));
+      });
+    }
+
     var intraSet = new Set(node.prereqs || []);
     var allPrereqs = node.all_prereqs || node.prereqs || [];
     var prereqHtml = allPrereqs.length
@@ -349,7 +367,6 @@ window.KA_TABS = window.KA_TABS || {};
         }).join('') + '</div>'
       : '<p class="muted" style="font-size:12.5px">Frontier / terminal concept — open research horizon.</p>';
 
-    // Board Coverage Bars
     var boardsObj = node.boards || {};
     var boardIds = Object.keys(boardsObj).sort(function (a, b) {
       var ca = ctx.curriculaMap[a] || {};
@@ -390,7 +407,6 @@ window.KA_TABS = window.KA_TABS || {};
         }).join('') + '</div>'
       : '<p class="muted" style="font-size:12.5px">No formal board mappings recorded (Frontier horizon).</p>';
 
-    // Flagged Issues
     var issues = node.issues || [];
     var issuesHtml = issues.length
       ? issues.map(function (iss) {
@@ -409,7 +425,6 @@ window.KA_TABS = window.KA_TABS || {};
         }).join('')
       : '<p class="muted" style="font-size:12.5px">No major curricular friction issues flagged for this concept.</p>';
 
-    // Sources
     var sources = node.sources || [];
     var sourcesHtml = sources.length
       ? sources.map(function (s) {
@@ -422,37 +437,31 @@ window.KA_TABS = window.KA_TABS || {};
         }).join('')
       : '<p class="muted" style="font-size:12.5px">No primary source URLs listed.</p>';
 
-    // Inline 5-Question Mastery Gate
     var qs = node.mastery_5q || [];
     if (!quizAnswers[node.id]) quizAnswers[node.id] = {};
     var ansMap = quizAnswers[node.id];
     var answeredCount = Object.keys(ansMap).length;
     var correctCount = 0;
-    qs.forEach(function (q, idx) {
-      if (ansMap[idx] === q.answer_idx) correctCount++;
-    });
+    qs.forEach(function (q, idx) { if (ansMap[idx] === q.answer_idx) correctCount++; });
 
     var quizHtml = '';
     if (qs.length) {
       quizHtml +=
         '<div class="quiz-score-banner">' +
           '<span><strong>Score:</strong> <span class="mono" id="drawer-quiz-score">' + correctCount + '/' + qs.length + '</span> (' + answeredCount + ' answered)</span>' +
-          '<div style="display:flex;gap:6px">' +
-            '<button type="button" class="btn btn-sm" id="drawer-quiz-reset">Reset Quiz</button>' +
-            '<button type="button" class="btn btn-sm" id="drawer-translate-btn">Translate</button>' +
-          '</div>' +
+          '<button type="button" class="btn btn-sm" id="drawer-quiz-reset">Reset Quiz</button>' +
         '</div>';
 
       qs.forEach(function (q, qIdx) {
         var chosen = ansMap[qIdx];
         var isAnswered = chosen !== undefined;
         var isCorrect = isAnswered && chosen === q.answer_idx;
-        var remId = q.remediation_node_id;
-        var remNode = remId ? ctx.nodeMap[remId] : null;
+        var remNode = q.remediation_node_id ? ctx.nodeMap[q.remediation_node_id] : null;
         var letters = ['A', 'B', 'C', 'D'];
+        var cardCls = 'quiz-card' + (isAnswered ? (isCorrect ? ' answered-correct' : ' answered-wrong') : '');
 
         quizHtml +=
-          '<div class="quiz-card" data-q-idx="' + qIdx + '">' +
+          '<div class="' + cardCls + '" data-q-idx="' + qIdx + '">' +
             '<div class="quiz-card-head">' +
               '<span class="badge mono">Q' + (qIdx + 1) + ' · L' + esc(q.level || (qIdx + 1)) + '</span>' +
               (isAnswered
@@ -467,12 +476,8 @@ window.KA_TABS = window.KA_TABS || {};
                   if (oIdx === q.answer_idx) cls += ' correct';
                   else if (oIdx === chosen) cls += ' wrong';
                 }
-                return (
-                  '<button type="button" class="' + cls + '" data-quiz-opt="' + qIdx + ':' + oIdx + '"' + (isAnswered ? ' disabled' : '') + '>' +
-                    '<span class="quiz-opt-key">' + letters[oIdx] + '.</span>' +
-                    '<span>' + esc(opt) + '</span>' +
-                  '</button>'
-                );
+                return '<button type="button" class="' + cls + '" data-quiz-opt="' + qIdx + ':' + oIdx + '"' + (isAnswered ? ' disabled' : '') + '>' +
+                  '<span class="quiz-opt-key">' + letters[oIdx] + '.</span><span>' + esc(opt) + '</span></button>';
               }).join('') +
             '</div>' +
             (isAnswered
@@ -491,50 +496,21 @@ window.KA_TABS = window.KA_TABS || {};
     bodyEl.innerHTML =
       '<div class="drawer-section">' +
         '<p>' + esc(node.summary || '') + '</p>' +
-        (node.why_it_matters
-          ? '<div class="drawer-why-box"><strong>' + esc(ctx.t('why_it_matters')) + '</strong>' + esc(node.why_it_matters) + '</div>'
-          : '') +
+        (node.why_it_matters ? '<div class="drawer-why-box"><strong>' + esc(ctx.t('why_it_matters')) + '</strong>' + esc(node.why_it_matters) + '</div>' : '') +
       '</div>' +
+      '<div class="drawer-section"><h3><span>' + esc(ctx.t('prereqs')) + '</span><span class="mono">' + allPrereqs.length + '</span></h3>' + prereqHtml + '</div>' +
+      '<div class="drawer-section"><h3><span>' + esc(ctx.t('unlocks')) + '</span><span class="mono">' + unlocks.length + '</span></h3>' + unlocksHtml + '</div>' +
+      '<div class="drawer-section"><h3><span>' + esc(ctx.t('boards_coverage')) + '</span><span class="mono">' + (node.global_median_age != null ? ('Median ' + node.global_median_age + 'y') : 'No benchmark') + '</span></h3>' + boardsHtml + '</div>' +
+      '<div class="drawer-section"><h3><span>' + esc(ctx.t('issues')) + '</span><span class="mono">' + issues.length + '</span></h3>' + issuesHtml + '</div>' +
+      '<div class="drawer-section"><h3><span>' + esc(ctx.t('sources')) + '</span><span class="mono">' + sources.length + '</span></h3>' + sourcesHtml + '</div>' +
+      '<div class="drawer-section" id="drawer-quiz-section"><h3><span>' + esc(ctx.t('quiz_title')) + '</span><span class="mono">' + qs.length + ' Qs</span></h3>' + quizHtml + '</div>';
 
-      '<div class="drawer-section">' +
-        '<h3><span>' + esc(ctx.t('prereqs')) + '</span><span class="mono">' + allPrereqs.length + '</span></h3>' +
-        prereqHtml +
-      '</div>' +
-
-      '<div class="drawer-section">' +
-        '<h3><span>' + esc(ctx.t('unlocks')) + '</span><span class="mono">' + unlocks.length + '</span></h3>' +
-        unlocksHtml +
-      '</div>' +
-
-      '<div class="drawer-section">' +
-        '<h3><span>' + esc(ctx.t('boards_coverage')) + '</span><span class="mono">' + (node.global_median_age != null ? ('Median ' + node.global_median_age + 'y') : 'No benchmark') + '</span></h3>' +
-        boardsHtml +
-      '</div>' +
-
-      '<div class="drawer-section">' +
-        '<h3><span>' + esc(ctx.t('issues')) + '</span><span class="mono">' + issues.length + '</span></h3>' +
-        issuesHtml +
-      '</div>' +
-
-      '<div class="drawer-section">' +
-        '<h3><span>' + esc(ctx.t('sources')) + '</span><span class="mono">' + sources.length + '</span></h3>' +
-        sourcesHtml +
-      '</div>' +
-
-      '<div class="drawer-section">' +
-        '<h3><span>' + esc(ctx.t('quiz_title')) + '</span><span class="mono">' + qs.length + ' Qs</span></h3>' +
-        quizHtml +
-      '</div>';
-
-    // Bind Jump Pills (Prereqs, Unlocks, Remediation)
     bodyEl.querySelectorAll('[data-jump-node]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var targetId = btn.getAttribute('data-jump-node');
-        openNode(targetId, { focusGraph: activeTab === 'universe' });
+        openNode(btn.getAttribute('data-jump-node'), { focusGraph: activeTab === 'universe' });
       });
     });
 
-    // Bind Quiz Answers
     bodyEl.querySelectorAll('[data-quiz-opt]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var parts = btn.getAttribute('data-quiz-opt').split(':');
@@ -559,14 +535,6 @@ window.KA_TABS = window.KA_TABS || {};
         bodyEl.scrollTop = scrollPos;
       });
     }
-
-    var trBtn = bodyEl.querySelector('#drawer-translate-btn');
-    if (trBtn) {
-      trBtn.addEventListener('click', function () {
-        var sample = node.title + '\n\n' + (node.summary || '') + '\n\nWhy it matters: ' + (node.why_it_matters || '');
-        openTranslateHelper(sample);
-      });
-    }
   }
 
   /* ==================== TRANSLATE HELPER MODAL ==================== */
@@ -582,15 +550,10 @@ window.KA_TABS = window.KA_TABS || {};
     if (copyBtn && box) {
       copyBtn.addEventListener('click', function () {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(box.value).then(function () {
-            showToast('Copied text to clipboard');
-          }).catch(function () {
-            box.select();
-            try { document.execCommand('copy'); showToast('Copied text'); } catch (_) {}
-          });
+          navigator.clipboard.writeText(box.value).then(function () { showToast('Copied text to clipboard'); })
+            .catch(function () { box.select(); try { document.execCommand('copy'); showToast('Copied text'); } catch (_) {} });
         } else {
-          box.select();
-          try { document.execCommand('copy'); showToast('Copied text'); } catch (_) {}
+          box.select(); try { document.execCommand('copy'); showToast('Copied text'); } catch (_) {}
         }
       });
     }
@@ -603,11 +566,7 @@ window.KA_TABS = window.KA_TABS || {};
 
   /* ==================== BOOTSTRAP ==================== */
   function initGlobalContract(universeData, i18nData) {
-    var nodeMap = {};
-    var curriculaMap = {};
-    var stageMap = {};
-    var domainMap = {};
-
+    var nodeMap = {}, curriculaMap = {}, stageMap = {}, domainMap = {};
     (universeData.nodes || []).forEach(function (n) { nodeMap[n.id] = n; });
     (universeData.curricula || []).forEach(function (c) { curriculaMap[c.id] = c; });
     (universeData.stages || []).forEach(function (s) { stageMap[s.id] = s; });
@@ -615,49 +574,33 @@ window.KA_TABS = window.KA_TABS || {};
 
     var savedLang = safeGet(STORAGE_LANG, 'en');
     var savedBridge = safeGet(STORAGE_BRIDGE, '1') === '1';
-    var savedTheme = safeGet(STORAGE_THEME, 'mineral');
+    var savedTheme = safeGet(STORAGE_THEME, 'night');
 
     window.KA = {
       data: universeData,
       i18n: i18nData || {},
       lang: savedLang,
       bilingualBridge: savedBridge,
-      theme: savedTheme === 'night' ? 'night' : 'mineral',
+      theme: savedTheme === 'mineral' ? 'mineral' : 'night',
       nodeMap: nodeMap,
       curriculaMap: curriculaMap,
       stageMap: stageMap,
       domainMap: domainMap,
+      domainColor: domainColor,
       escapeHtml: esc,
-      t: function (key, fallback) {
-        return i18nLib.t(window.KA.i18n, window.KA.lang, key, fallback);
-      },
-      term: function (node) {
-        return i18nLib.term(node, window.KA.lang, window.KA.bilingualBridge);
-      },
-      stageLabel: function (stageId) {
-        return i18nLib.stageLabel(window.KA.i18n, stageMap, window.KA.lang, stageId);
-      },
-      domainLabel: function (domainId) {
-        return i18nLib.domainLabel(window.KA.i18n, domainMap, window.KA.lang, domainId);
-      },
-      boardName: function (boardId) {
-        var c = curriculaMap[boardId];
-        return c ? (c.short_name || c.name) : boardId;
-      },
-      issueLabel: function (type) {
-        return i18nLib.issueLabel(window.KA.i18n, window.KA.lang, type);
-      },
+      t: function (key, fallback) { return i18nLib.t(window.KA.i18n, window.KA.lang, key, fallback); },
+      term: function (node) { return i18nLib.term(node, window.KA.lang, window.KA.bilingualBridge); },
+      stageLabel: function (stageId) { return i18nLib.stageLabel(window.KA.i18n, stageMap, window.KA.lang, stageId); },
+      domainLabel: function (domainId) { return i18nLib.domainLabel(window.KA.i18n, domainMap, window.KA.lang, domainId); },
+      boardName: function (boardId) { var c = curriculaMap[boardId]; return c ? (c.short_name || c.name) : boardId; },
+      issueLabel: function (type) { return i18nLib.issueLabel(window.KA.i18n, window.KA.lang, type); },
       openNode: openNode,
       navigateTab: navigateTab,
       getMastery: getMastery,
       setMastery: setMastery,
       clearMastery: clearMastery,
-      onLangChange: function (fn) {
-        if (typeof fn === 'function') langListeners.push(fn);
-      },
-      onThemeChange: function (fn) {
-        if (typeof fn === 'function') themeListeners.push(fn);
-      },
+      onLangChange: function (fn) { if (typeof fn === 'function') langListeners.push(fn); },
+      onThemeChange: function (fn) { if (typeof fn === 'function') themeListeners.push(fn); },
       openTranslateHelper: openTranslateHelper,
       showToast: showToast,
       showTooltip: showTooltip,
@@ -674,9 +617,7 @@ window.KA_TABS = window.KA_TABS || {};
         return '<option value="' + esc(l.code) + '"' + (l.code === ctx.lang ? ' selected' : '') + '>' + esc(l.native) + ' (' + esc(l.code.toUpperCase()) + ')</option>';
       }).join('');
       langSel.addEventListener('change', function () {
-        ctx.lang = langSel.value;
-        safeSet(STORAGE_LANG, ctx.lang);
-        notifyLangChange();
+        ctx.lang = langSel.value; safeSet(STORAGE_LANG, ctx.lang); notifyLangChange();
       });
     }
 
@@ -691,22 +632,13 @@ window.KA_TABS = window.KA_TABS || {};
       });
     }
 
-    var trBtn = document.getElementById('translate-help-btn');
-    if (trBtn) {
-      trBtn.addEventListener('click', function () { openTranslateHelper(''); });
-    }
-
-    var themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', function () {
-        applyTheme(ctx.theme === 'night' ? 'mineral' : 'night');
-      });
-    }
+    document.getElementById('translate-help-btn').addEventListener('click', function () { openTranslateHelper(''); });
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      applyTheme(ctx.theme === 'night' ? 'mineral' : 'night');
+    });
 
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        navigateTab(btn.getAttribute('data-tab'));
-      });
+      btn.addEventListener('click', function () { navigateTab(btn.getAttribute('data-tab')); });
     });
 
     document.getElementById('drawer-close').addEventListener('click', closeDrawer);
@@ -739,10 +671,7 @@ window.KA_TABS = window.KA_TABS || {};
         if (!r.ok) throw new Error('HTTP ' + r.status + ' loading data/universe.json');
         return r.json();
       }),
-      fetch('data/i18n.json').then(function (r) {
-        if (!r.ok) return {};
-        return r.json();
-      }).catch(function () { return {}; })
+      fetch('data/i18n.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ])
     .then(function (results) {
       initGlobalContract(results[0], results[1]);
@@ -754,9 +683,7 @@ window.KA_TABS = window.KA_TABS || {};
       var route = parseRoute();
       navigateTab(route.tab, route.nodeId ? { focusNodeId: route.nodeId, nodeId: route.nodeId } : null);
       if (route.nodeId && window.KA.nodeMap[route.nodeId]) {
-        setTimeout(function () {
-          openNode(route.nodeId, { focusGraph: route.tab === 'universe' });
-        }, 120);
+        setTimeout(function () { openNode(route.nodeId, { focusGraph: route.tab === 'universe' }); }, 140);
       }
     })
     .catch(function (err) {
@@ -765,15 +692,11 @@ window.KA_TABS = window.KA_TABS || {};
         errorEl.classList.remove('hidden');
         errorEl.innerHTML =
           '<h3 class="serif" style="margin-top:0">Could not load KnowledgeAtlas dataset</h3>' +
-          '<p>' + esc(err && err.message ? err.message : String(err)) + '</p>' +
-          '<p class="muted" style="font-size:12.5px">Serve <code>site/</code> over HTTP (e.g. <code>python3 -m http.server</code>) and ensure <code>site/data/universe.json</code> has been compiled via <code>python3 scripts/build_dataset.py</code>.</p>';
+          '<p>' + esc(err && err.message ? err.message : String(err)) + '</p>';
       }
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
